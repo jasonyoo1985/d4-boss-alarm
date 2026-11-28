@@ -69,14 +69,24 @@ class AlarmSound : Service() {
                 isLooping = repeat
                 setOnCompletionListener { stop() }
                 prepare()
+                if (Prefs(this@AlarmSound).rampUp()) setVolume(RAMP_FROM, RAMP_FROM)
                 start()
             }
         } catch (_: Exception) {
             stop()
             null
         }
+        if (Prefs(this).rampUp()) rampUp(1)
         // Ring-until-stopped still gives up after a while on an unattended phone
         handler.postDelayed({ stop() }, if (repeat) REPEAT_LIMIT_MS else ONCE_LIMIT_MS)
+    }
+
+    /** Raises the player's own level from [RAMP_FROM] to full in steps; the phone's alarm volume setting is untouched. */
+    private fun rampUp(step: Int) {
+        val p = player ?: return
+        val level = (RAMP_FROM + (1f - RAMP_FROM) * step / RAMP_STEPS).coerceAtMost(1f)
+        runCatching { p.setVolume(level, level) }
+        if (step < RAMP_STEPS) handler.postDelayed({ rampUp(step + 1) }, RAMP_MS / RAMP_STEPS)
     }
 
     private fun applyVolume(e: GameEvent) {
@@ -132,6 +142,9 @@ class AlarmSound : Service() {
     companion object {
         private const val REPEAT_LIMIT_MS = 5 * MIN
         private const val ONCE_LIMIT_MS = 30_000L
+        private const val RAMP_FROM = 0.15f
+        private const val RAMP_STEPS = 12
+        private const val RAMP_MS = 6_000L
 
         /** Event whose sound is playing now (same process as the receiver). */
         @Volatile private var playing: String? = null

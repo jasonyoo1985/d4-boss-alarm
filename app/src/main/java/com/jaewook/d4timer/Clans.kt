@@ -44,12 +44,56 @@ object Clans {
         val parsed = runCatching { JSONObject(body) }.getOrNull() ?: return
         if (parsed.optJSONArray("featured") == null) return
         Prefs(context).setClans(clean(parsed).toString())
-        // A clan leader sees where their own application stands, including why it was turned down
+        refreshMine(context)
+        flushStats(context)
+        ClanWatch.schedule(context)
+    }
+
+    /** A clan leader sees where their own application stands, including why it was turned down and the last 7 days' counts. */
+    fun refreshMine(context: Context) {
+        val base = url(context) ?: return
         val token = Prefs(context).clanToken()
-        if (token.isNotEmpty()) {
-            runCatching { JSONObject(get("$base?a=mine&token=$token")!!) }.getOrNull()
-                ?.takeIf { it.has("state") }?.let { Prefs(context).setClanMineStatus(it.toString()) }
+        if (token.isEmpty()) return
+        runCatching { JSONObject(get("$base?a=mine&token=$token")!!) }.getOrNull()
+            ?.takeIf { it.has("state") }?.let { Prefs(context).setClanMineStatus(it.toString()) }
+    }
+
+    /** Counts one anonymous impression ("i") or click ("c") for a clan id; only the id and a number are ever sent. */
+    @Synchronized
+    fun stat(context: Context, id: String, kind: String) {
+        if (id.isEmpty() || id.length > 6 || !id.all { it.isDigit() } || (kind != "i" && kind != "c")) return
+        val prefs = Prefs(context)
+        val all = runCatching { JSONObject(prefs.clanStats()) }.getOrDefault(JSONObject())
+        val one = all.optJSONObject(id) ?: JSONObject()
+        one.put(kind, one.optInt(kind) + 1)
+        all.put(id, one)
+        prefs.setClanStats(all.toString())
+    }
+
+    /** At most every 6 hours, sends the counts gathered so far in one small post; a failure keeps them for next time. */
+    @Synchronized
+    private fun flushStats(context: Context) {
+        val prefs = Prefs(context)
+        if (System.currentTimeMillis() - prefs.clanStatsAt() < 6 * 3600 * 1000L) return
+        val base = url(context) ?: return
+        val sent = runCatching { JSONObject(prefs.clanStats()) }.getOrNull() ?: return
+        if (sent.length() == 0) return
+        val packed = JSONObject()
+        for (id in sent.keys()) {
+            val o = sent.getJSONObject(id)
+            packed.put(id, JSONArray().put(o.optInt("i")).put(o.optInt("c")))
         }
+        send(base, "a=stat&data=" + enc(packed.toString())) ?: return
+        prefs.setClanStatsAt(System.currentTimeMillis())
+        // Counts added while the post was on its way stay for the next one
+        val now = runCatching { JSONObject(prefs.clanStats()) }.getOrDefault(JSONObject())
+        val rest = JSONObject()
+        for (id in now.keys()) {
+            val a = now.getJSONObject(id); val b = sent.optJSONObject(id)
+            val i = a.optInt("i") - (b?.optInt("i") ?: 0); val c = a.optInt("c") - (b?.optInt("c") ?: 0)
+            if (i > 0 || c > 0) rest.put(id, JSONObject().put("i", maxOf(i, 0)).put("c", maxOf(c, 0)))
+        }
+        prefs.setClanStats(rest.toString())
     }
 
     fun mineStatus(context: Context): JSONObject? = runCatching { JSONObject(Prefs(context).clanMineStatus()) }.getOrNull()

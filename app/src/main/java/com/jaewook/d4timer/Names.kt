@@ -8,7 +8,7 @@ object Names {
         "kehjistan" to "케지스탄", "hawezar" to "하웨자르", "nahantu" to "나한투", "skovos" to "스코보스",
     )
 
-    fun ko(s: String) = s.split(Regex("\\s*,\\s*")).filter { it.isNotBlank() }
+    fun ko(s: String) = if (Lang.en) s else s.split(Regex("\\s*,\\s*")).filter { it.isNotBlank() }
         .joinToString(", ") { KO[it.lowercase().removePrefix("the ")] ?: it }
 
     /** "보스 · 지역" for each boss, joined for a double spawn; null when no name is known. */

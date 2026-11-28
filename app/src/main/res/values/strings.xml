@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">디아4 월드보스 알람</string>
+    <string name="app_name">D4 Boss Timer &amp; Alarm</string>
     <!-- Home screen label: short enough to fit under the icon -->
-    <string name="launcher_name">디아4보스알람</string>
-    <string name="widget_desc">다음 월드보스 시간과 남은 시간</string>
-    <string name="widget_small_desc">다음 월드보스 남은 시간 (작게)</string>
+    <string name="launcher_name">D4 Boss Alarm</string>
+    <string name="widget_desc">Next World Boss time and countdown</string>
+    <string name="widget_small_desc">Next World Boss countdown (small)</string>
+    <string name="widget_label">World Boss Alarm</string>
+    <string name="widget_small_label">World Boss (small)</string>
 </resources>

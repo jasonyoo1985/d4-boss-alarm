@@ -61,6 +61,14 @@ class AlarmActivity : Activity() {
             setBackgroundColor(Color.parseColor("#0D0B0A"))
             setPadding(px(24), px(48), px(24), px(40))
         }
+        // Android 15+ draws edge to edge: keep the text and buttons clear of the status/navigation bars and camera cutout
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
+            )
+            v.setPadding(px(24) + bars.left, px(48) + bars.top, px(24) + bars.right, px(40) + bars.bottom)
+            insets
+        }
         fun label(text: String, sp: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
             this.text = text
             textSize = sp
@@ -68,7 +76,7 @@ class AlarmActivity : Activity() {
             gravity = Gravity.CENTER
             if (bold) typeface = Typeface.DEFAULT_BOLD
         }
-        root.addView(label("디아4 보스알람", 14f, Color.parseColor("#8A817A")))
+        root.addView(label(Lang.t("디아4 보스알람", "D4 Boss Timer"), 14f, Color.parseColor("#8A817A")))
         root.addView(label(i.getStringExtra(EXTRA_TITLE) ?: e.name, 34f, e.color, true).apply { setPadding(0, px(14), 0, px(8)) })
         root.addView(label(i.getStringExtra(EXTRA_TEXT) ?: "", 18f, Color.parseColor("#E8E2DC")))
 
@@ -84,7 +92,7 @@ class AlarmActivity : Activity() {
         }
         root.addView(View(this), LinearLayout.LayoutParams(1, px(56)))
         root.addView(
-            button("끄기", e.color, Color.parseColor("#120D0A"), true) { send(AlarmReceiver.ACTION_STOP, start) },
+            button(Lang.t("끄기", "Stop"), e.color, Color.parseColor("#120D0A"), true) { send(AlarmReceiver.ACTION_STOP, start) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(72)),
         )
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -93,8 +101,8 @@ class AlarmActivity : Activity() {
         // Same buttons and order as the notification: 이번 회만 (this spawn's remaining alerts), 알람 해제 (whole alarm off)
         val small = mutableListOf<Pair<String, () -> Unit>>()
         val more = i.getBooleanExtra(EXTRA_MORE, false)
-        if (more) small += "이번 회만" to { send(AlarmReceiver.ACTION_DISMISS, start) }
-        small += "알람 해제" to { confirmDisable(e, start) }
+        if (more) small += Lang.t("이번 회만", "Skip this one") to { send(AlarmReceiver.ACTION_DISMISS, start) }
+        small += Lang.t("알람 해제", "Turn off") to { confirmDisable(e, start) }
         small.forEachIndexed { n, (text, onTap) ->
             row.addView(
                 button(text, grey, light, false) { onTap() },
@@ -102,20 +110,14 @@ class AlarmActivity : Activity() {
             )
         }
         root.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(12) })
-        if (i.getBooleanExtra(EXTRA_SNOOZE, false)) {
-            root.addView(
-                button("1분 후 다시", grey, light, false) { send(AlarmReceiver.ACTION_SNOOZE, start) },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(48)).apply { topMargin = px(8) },
-            )
-        }
         root.addView(
             label(
-                (if (more) "이번 회만: 이번 회 남은 알림 끄기\n" else "") + "알람 해제: 이 알림을 아예 끄기 (설정은 유지)",
+                (if (more) Lang.t("이번 회만: 이번 회 남은 알림 끄기\n", "Skip this one: mute the rest of this round\n") else "") + Lang.t("알람 해제: 이 알림을 아예 끄기 (설정은 유지)", "Turn off: switch this alert off (settings are kept)"),
                 12f, Color.parseColor("#8A817A"),
             ).apply { setPadding(0, px(14), 0, 0) },
         )
         root.addView(
-            label("앱 열기", 14f, Color.parseColor("#8A817A")).apply {
+            label(Lang.t("앱 열기", "Open app"), 14f, Color.parseColor("#8A817A")).apply {
                 setPadding(0, px(22), 0, px(8))
                 setOnClickListener { openApp() }
             },
@@ -130,10 +132,10 @@ class AlarmActivity : Activity() {
     /** Turning the whole alarm off is easy to do by mistake, so ask once. */
     private fun confirmDisable(e: GameEvent, start: Long) {
         android.app.AlertDialog.Builder(this)
-            .setTitle("${e.name} 알람을 아예 끌까요?")
-            .setMessage("다시 켜기 전까지 울리지 않아요. 알림 시간 같은 설정은 그대로 남아요.")
-            .setNegativeButton("취소", null)
-            .setPositiveButton("해제") { _, _ -> send(AlarmReceiver.ACTION_DISABLE, start) }
+            .setTitle(Lang.t("${e.name} 알람을 아예 끌까요?", "Turn off the ${e.name} alarm?"))
+            .setMessage(Lang.t("다시 켜기 전까지 울리지 않아요. 알림 시간 같은 설정은 그대로 남아요.", "It stays silent until you turn it back on. Your alert settings are kept."))
+            .setNegativeButton(Lang.t("취소", "Cancel"), null)
+            .setPositiveButton(Lang.t("해제", "Turn off")) { _, _ -> send(AlarmReceiver.ACTION_DISABLE, start) }
             .show()
     }
 
@@ -167,7 +169,6 @@ class AlarmActivity : Activity() {
     companion object {
         const val EXTRA_TITLE = "title"
         const val EXTRA_TEXT = "text"
-        const val EXTRA_SNOOZE = "snooze"
         const val EXTRA_MORE = "more"
 
         private var current: WeakReference<AlarmActivity>? = null

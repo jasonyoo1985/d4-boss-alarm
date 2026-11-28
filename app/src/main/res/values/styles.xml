@@ -2,7 +2,7 @@
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <!-- On Android 14 and older the system bars take this dark colour; on 15+ the app draws edge to edge and the page pads itself with the insets -->
+        <item name="android:colorPrimaryDark">@color/bg</item>
     </style>
 </resources>

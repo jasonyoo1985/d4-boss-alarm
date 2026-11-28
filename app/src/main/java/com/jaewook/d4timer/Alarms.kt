@@ -49,8 +49,8 @@ object Alarms {
                 ch.id.startsWith("evv_${e.key}_") || (ch.id.startsWith("evw_${e.key}_") && ch.id != id)
             if (ch.id == "events" || old) nm.deleteNotificationChannel(ch.id)
         }
-        val ch = NotificationChannel(id, "${e.name} 알림", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "${e.name} 시작 전에 알려줍니다"
+        val ch = NotificationChannel(id, Lang.t("${e.name} 알림", "${e.name} alerts"), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = Lang.t("${e.name} 시작 전에 알려줍니다", "Alerts before ${e.name} starts")
             enableVibration(true)
             vibrationPattern = vibration(e)
             // The sound is played by AlarmSound on the alarm stream
@@ -97,7 +97,7 @@ object Alarms {
             var start = Schedule.nextAlarmStart(e, System.currentTimeMillis(), lead)
             // Skip starts whose alarm would ring during quiet hours or that are skipped (skip covers every start up to that time) (a day holds at most ~60 legion cycles)
             var guard = 0
-            while ((prefs.isQuiet(start - lead * MIN, e) || start <= prefs.skip(e)) && guard++ < 200) start += e.period
+            while ((prefs.isQuiet(start - lead * MIN, e) || start <= prefs.skip(e) || (e.key == "boss" && !prefs.bossWanted(start))) && guard++ < 200) start += e.period
             val at = start - lead * MIN
             val pi = pending(context, e, start, slot)
             if (canExact(context)) {
@@ -111,6 +111,7 @@ object Alarms {
     fun scheduleAll(context: Context) {
         Schedule.events.forEach { schedule(context, it) }
         SeasonReminder.schedule(context)
+        ChecklistReminder.schedule(context)
         OffReminder.scheduleAll(context)
         Widgets.refreshAll(context)
     }

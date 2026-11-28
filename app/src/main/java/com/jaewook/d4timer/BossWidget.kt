@@ -20,10 +20,16 @@ class BossWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_TICK) refresh(context)
+        if (intent.action == ACTION_MUTE) {
+            val prefs = Prefs(context)
+            if (prefs.mutedNow()) prefs.setMuteUntil(0L) else prefs.setMuteUntil(Prefs.nextSixAm())
+            Widgets.refreshAll(context)
+        }
     }
 
     companion object {
         private const val ACTION_TICK = "com.jaewook.d4timer.WIDGET_TICK"
+        private const val ACTION_MUTE = "com.jaewook.d4timer.WIDGET_MUTE"
 
         fun refresh(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -32,13 +38,18 @@ class BossWidget : AppWidgetProvider() {
             val prefs = Prefs(context)
             val e = prefs.effective(Schedule.byKey("boss"))
             val now = System.currentTimeMillis()
-            val live = Schedule.isLive(e, now)
-            val start = if (live) Schedule.lastStart(e, now) else Schedule.nextStart(e, now)
-            val target = if (live) start + e.duration else start
+            val (live, start, target) = Widgets.next(e, now, prefs)
             val views = RemoteViews(context.packageName, R.layout.widget_boss).apply {
-                setTextViewText(R.id.w_label, if (live) "월드보스 진행 중" else "다음 월드보스")
-                setTextViewText(R.id.w_time, SimpleDateFormat("HH:mm", Locale.KOREA).format(Date(start)))
+                setTextViewText(R.id.w_label, if (live) Lang.t("월드보스 진행 중", "World Boss live") else Lang.t("다음 월드보스", "Next World Boss"))
+                setTextViewText(R.id.w_time, SimpleDateFormat(Lang.hmPattern(), Lang.locale()).format(Date(start)))
                 setTextViewText(R.id.w_name, Names.bosses(prefs.bossesAt(start)) ?: "")
+                val muted = prefs.mutedNow()
+                setTextViewText(R.id.w_mute, if (muted) Lang.t("알람 켜기", "Unmute") else Lang.t("오늘 끄기", "Mute today"))
+                setTextColor(R.id.w_mute, if (muted) 0xFF8FD19E.toInt() else 0xFFFFB3AC.toInt())
+                setOnClickPendingIntent(
+                    R.id.w_mute,
+                    PendingIntent.getBroadcast(context, 402, Intent(context, BossWidget::class.java).setAction(ACTION_MUTE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
+                )
                 setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (target - now), null, true)
                 setChronometerCountDown(R.id.w_count, true)
                 setOnClickPendingIntent(

@@ -42,16 +42,6 @@ class AlarmReceiver : BroadcastReceiver() {
             Widgets.refreshAll(context)
             return
         }
-        if (intent.action == ACTION_SNOOZE) {
-            AlarmSound.stop(context, e.key)
-            context.getSystemService(NotificationManager::class.java).cancel(notificationId(e))
-            val am = context.getSystemService(AlarmManager::class.java)
-            val at = System.currentTimeMillis() + MIN
-            val pi = snoozeIntent(context, e, start)
-            if (Alarms.canExact(context)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-            return
-        }
         if (intent.action == ACTION_DISMISS) {
             // Done with this spawn: drop its remaining early alerts and any snooze
             val prefs = Prefs(context)
@@ -73,14 +63,14 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         if (intent.action == ACTION_REMIND) {
-            if (start > System.currentTimeMillis() - 5 * MIN && !dndSilenced(context)) notify(context, e, start, this)
+            if (start > System.currentTimeMillis() - 5 * MIN && !dndSilenced(context) && !Prefs(context).mutedNow()) notify(context, e, start, this)
             return
         }
         val prefs = Prefs(context)
         // A task in the recents list means the user hasn't closed the app
         val closed = prefs.onlyOpen() &&
             context.getSystemService(android.app.ActivityManager::class.java).appTasks.isEmpty()
-        if (!closed && !prefs.isQuiet(System.currentTimeMillis(), e) && !dndSilenced(context)) notify(context, e, start, this)
+        if (!closed && !prefs.isQuiet(System.currentTimeMillis(), e) && !dndSilenced(context) && !prefs.mutedNow()) notify(context, e, start, this)
         Alarms.schedule(context, e)
         Widgets.refreshAll(context)
     }
@@ -88,14 +78,10 @@ class AlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_STOP = "com.jaewook.d4timer.STOP"
         const val ACTION_SKIP_NEXT = "com.jaewook.d4timer.SKIP_NEXT"
-        const val ACTION_SNOOZE = "com.jaewook.d4timer.SNOOZE"
         const val ACTION_DISMISS = "com.jaewook.d4timer.DISMISS"
         const val ACTION_DISABLE = "com.jaewook.d4timer.DISABLE"
         const val ACTION_ENABLE = "com.jaewook.d4timer.ENABLE"
         const val ACTION_REMIND = "com.jaewook.d4timer.REMIND"
-
-        /** Snoozing only makes sense while at least two minutes remain before the start. */
-        private const val SNOOZE_MIN_LEFT = 2 * MIN
 
         /** Phone Do Not Disturb is on in any mode (priority only, alarms only, total silence). */
         fun phoneDnd(context: Context): Boolean {
@@ -144,7 +130,6 @@ class AlarmReceiver : BroadcastReceiver() {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
                     .putExtra(Alarms.EXTRA_KEY, e.key).putExtra(Alarms.EXTRA_START, start)
                     .putExtra(AlarmActivity.EXTRA_TITLE, title).putExtra(AlarmActivity.EXTRA_TEXT, text)
-                    .putExtra(AlarmActivity.EXTRA_SNOOZE, start - System.currentTimeMillis() >= SNOOZE_MIN_LEFT)
                     .putExtra(AlarmActivity.EXTRA_MORE, moreAlerts(context, e, start)),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
@@ -155,10 +140,10 @@ class AlarmReceiver : BroadcastReceiver() {
             val repeat = prefs.repeat(e)
             val now = System.currentTimeMillis()
             val left = ((start - now + 30_000) / MIN).coerceAtLeast(0)
-            val time = SimpleDateFormat("HH:mm", Locale.KOREA).format(Date(start))
+            val time = SimpleDateFormat(Lang.hmPattern(), Lang.locale()).format(Date(start))
             val who = if (e.key == "boss") Names.bosses(prefs.bossesAt(start)) else null
-            val title = if (left > 0) "${e.name} ${left}분 전" else "${e.name} 시작!"
-            val text = if (who != null) "$who · $time" else "$time 시작"
+            val title = if (left > 0) Lang.t("${e.name} ${left}분 전", "${e.name} in $left min") else Lang.t("${e.name} 시작!", "${e.name} starts now!")
+            val text = if (who != null) "$who · $time" else Lang.t("$time 시작", "Starts $time")
             val open = PendingIntent.getActivity(
                 context, 100, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_FROM_ALARM, true),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -182,11 +167,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 // Locked or dark screen: the full alarm screen. In use: Android shows a pop-up at the top instead
                 .setFullScreenIntent(fullScreen(context, e, start, title, text), true)
             // Left to right: 알람 해제 (whole alarm off), 이번 회만 (this spawn's remaining alerts), 끄기 (just this ring, most used)
-            builder.addAction(Notification.Action.Builder(null, "알람 해제", action(context, e, start, ACTION_DISABLE, 700)).build())
+            builder.addAction(Notification.Action.Builder(null, Lang.t("알람 해제", "Turn off"), action(context, e, start, ACTION_DISABLE, 700)).build())
             if (moreAlerts(context, e, start)) {
-                builder.addAction(Notification.Action.Builder(null, "이번 회만", action(context, e, start, ACTION_DISMISS, 600)).build())
+                builder.addAction(Notification.Action.Builder(null, Lang.t("이번 회만", "Skip this one"), action(context, e, start, ACTION_DISMISS, 600)).build())
             }
-            builder.addAction(Notification.Action.Builder(null, "끄기", action(context, e, start, ACTION_STOP, 800)).build())
+            builder.addAction(Notification.Action.Builder(null, Lang.t("끄기", "Stop"), action(context, e, start, ACTION_STOP, 800)).build())
             return builder.build()
         }
     }
