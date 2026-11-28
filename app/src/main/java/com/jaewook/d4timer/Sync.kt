@@ -31,20 +31,26 @@ object Sync {
 
     data class Found(val key: String, val time: Long, val name: String?, val zone: String?)
 
-    // Season info and the emergency schedule override; a daily GitHub job keeps it current
-    private const val CONFIG_URL = "https://raw.githubusercontent.com/jasonyoo1985/d4-boss-alarm/main/season.json"
+    // Season info and the emergency schedule override. The own site comes first; the old GitHub copy is only a fallback
+    private val CONFIG_URLS = listOf(
+        "https://d4alarm.stackupinfra.com/season.json",
+        "https://raw.githubusercontent.com/jasonyoo1985/d4-boss-alarm/main/season.json",
+    )
 
     /** Keeps the last good copy; any failure leaves it untouched and is never shown to the user. */
     private fun fetchConfig(context: Context) {
-        try {
-            val (code, body) = fetch(CONFIG_URL)
-            if (code !in 200..299) return
-            JSONObject(body).getJSONObject("season")
-            val prefs = Prefs(context)
-            val changed = prefs.remoteConfig() != body
-            prefs.setRemoteConfig(body)
-            if (changed) Alarms.scheduleAll(context)
-        } catch (_: Exception) {
+        for (url in CONFIG_URLS) {
+            try {
+                val (code, body) = fetch(url)
+                if (code !in 200..299) continue
+                JSONObject(body).getJSONObject("season")
+                val prefs = Prefs(context)
+                val changed = prefs.remoteConfig() != body
+                prefs.setRemoteConfig(body)
+                if (changed) Alarms.scheduleAll(context)
+                return
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -313,7 +319,7 @@ object Sync {
             // Any start on the cycle works as an anchor; prefer the next upcoming one
             val anchor = mine.firstOrNull { it.time > now - e.duration } ?: mine.last()
             prefs.setSyncAnchor(e, anchor.time)
-            applied += e.name
+            applied += e.koName
             if (e.key == "boss") {
                 val list = JSONArray()
                 mine.filter { it.time > now - e.duration }.distinctBy { it.time to it.name?.lowercase() }.take(12).forEach {

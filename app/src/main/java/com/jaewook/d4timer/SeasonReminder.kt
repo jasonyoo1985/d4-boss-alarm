@@ -13,13 +13,13 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * A plain notification 7 days and 1 day before the season ends (12:00 local time). The end date comes from
+ * A plain notification 3 days and 1 day before the season ends (12:00 local time). The end date comes from
  * season.json; with no date, or one already past, nothing is scheduled and nothing is shown.
  * It is inexact on purpose: a reminder at 12:00 vs 12:20 doesn't matter, so no exact-alarm permission is used.
  */
 object SeasonReminder {
     private const val CHANNEL = "season"
-    private val DAYS = listOf(7, 1)
+    private val DAYS = listOf(3, 1)
 
     private fun endMillis(context: Context): Long? = runCatching {
         Instant.parse(Prefs(context).remoteSeason()!!.getString("end")).toEpochMilli()
@@ -33,6 +33,7 @@ object SeasonReminder {
 
     fun schedule(context: Context) {
         val am = context.getSystemService(AlarmManager::class.java)
+        am.cancel(pending(context, 7)) // 3.5 and earlier used 7 days
         val end = endMillis(context)
         val on = Prefs(context).seasonRemind()
         for (d in DAYS) {
@@ -50,11 +51,11 @@ object SeasonReminder {
         val left = (end - System.currentTimeMillis()) / (24 * 3600 * 1000L)
         if (end <= System.currentTimeMillis() || left > days + 1) return
         val nm = context.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "시즌 종료 알림", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, Lang.t("시즌 종료 알림", "Season-end reminder"), NotificationManager.IMPORTANCE_DEFAULT))
         val estimate = runCatching { Prefs(context).remoteSeason()!!.optBoolean("estimate") }.getOrDefault(false)
         val date = Instant.ofEpochMilli(end).atZone(ZoneId.systemDefault()).toLocalDate()
-        val title = if (days == 1) "시즌 종료가 내일이에요" else "시즌 종료 ${days}일 전이에요"
-        val text = "${date.monthValue}월 ${date.dayOfMonth}일 종료${if (estimate) " (예상)" else ""} · 시즌 목표를 마무리하세요"
+        val title = if (days == 1) Lang.t("시즌 종료가 내일이에요", "Season ends tomorrow") else Lang.t("시즌 종료 ${days}일 전이에요", "Season ends in $days days")
+        val text = Lang.t("${date.monthValue}월 ${date.dayOfMonth}일 종료${if (estimate) " (예상)" else ""} · 시즌 목표를 마무리하세요", "Ends ${date.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.US)} ${date.dayOfMonth}${if (estimate) " (estimated)" else ""} · Wrap up your season goals")
         val open = PendingIntent.getActivity(
             context, 101, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
@@ -67,6 +68,6 @@ object SeasonReminder {
 
 class SeasonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        runCatching { SeasonReminder.show(context, intent.getIntExtra("days", 7)) }
+        runCatching { SeasonReminder.show(context, intent.getIntExtra("days", 3)) }
     }
 }

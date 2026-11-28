@@ -25,6 +25,9 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import org.json.JSONArray
@@ -54,17 +57,9 @@ class MainActivity : Activity() {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         }
 
-        // Draw behind the status and navigation bars; the page pads itself with the insets
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
-        } else {
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        }
+        // Draw behind the status and navigation bars (edge to edge); the page pads itself with the insets.
+        // No bar colours are set in code: Android 15+ draws them transparent, older versions use the theme colour.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
 
         web = WebView(this).apply {
             setBackgroundColor(Color.rgb(7, 5, 5))
@@ -79,8 +74,8 @@ class MainActivity : Activity() {
                 override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
                     if (isFinishing) { result.cancel(); return true }
                     android.app.AlertDialog.Builder(this@MainActivity).setMessage(message)
-                        .setPositiveButton("확인") { _, _ -> result.confirm() }
-                        .setNegativeButton("취소") { _, _ -> result.cancel() }
+                        .setPositiveButton(Lang.t("확인", "OK")) { _, _ -> result.confirm() }
+                        .setNegativeButton(Lang.t("취소", "Cancel")) { _, _ -> result.cancel() }
                         .setOnCancelListener { result.cancel() }.show()
                     return true
                 }
@@ -88,7 +83,7 @@ class MainActivity : Activity() {
                 override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
                     if (isFinishing) { result.cancel(); return true }
                     android.app.AlertDialog.Builder(this@MainActivity).setMessage(message)
-                        .setPositiveButton("확인") { _, _ -> result.confirm() }
+                        .setPositiveButton(Lang.t("확인", "OK")) { _, _ -> result.confirm() }
                         .setOnCancelListener { result.cancel() }.show()
                     return true
                 }
@@ -97,8 +92,8 @@ class MainActivity : Activity() {
                     if (isFinishing) { result.cancel(); return true }
                     val input = android.widget.EditText(this@MainActivity).apply { setText(default ?: "") }
                     android.app.AlertDialog.Builder(this@MainActivity).setMessage(message).setView(input)
-                        .setPositiveButton("확인") { _, _ -> result.confirm(input.text.toString()) }
-                        .setNegativeButton("취소") { _, _ -> result.cancel() }
+                        .setPositiveButton(Lang.t("확인", "OK")) { _, _ -> result.confirm(input.text.toString()) }
+                        .setNegativeButton(Lang.t("취소", "Cancel")) { _, _ -> result.cancel() }
                         .setOnCancelListener { result.cancel() }.show()
                     return true
                 }
@@ -111,16 +106,22 @@ class MainActivity : Activity() {
                 }
             }
         }
-        web.setOnApplyWindowInsetsListener { v, insets ->
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(web) { _, insets ->
             val density = resources.displayMetrics.density
-            @Suppress("DEPRECATION")
-            insetTop = (insets.systemWindowInsetTop / density).toInt()
-            @Suppress("DEPRECATION")
-            insetBottom = (insets.systemWindowInsetBottom / density).toInt()
+            val bars = insets.getInsets(
+                androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
+            )
+            insetTop = (bars.top / density).toInt()
+            insetBottom = (bars.bottom / density).toInt()
             pushInsets()
-            v.onApplyWindowInsets(insets)
+            insets
         }
-        setContentView(web)
+        val root = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(7, 5, 5))
+            addView(web, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+        setContentView(root)
         web.loadUrl("file:///android_asset/index.html")
 
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -130,22 +131,56 @@ class MainActivity : Activity() {
         }
         Alarms.scheduleAll(this)
         checkForUpdate()
+        // Delayed so it never lands on top of the first screen or a permission prompt
+        web.postDelayed({ if (!isFinishing) maybeAskReview() }, 20_000)
     }
 
+    /** Reports download progress / completion of a flexible update to the page. */
+    private val installListener = InstallStateUpdatedListener { st ->
+        when (st.installStatus()) {
+            InstallStatus.PENDING, InstallStatus.DOWNLOADING -> {
+                val total = st.totalBytesToDownload()
+                val pct = if (total > 0) (st.bytesDownloaded() * 100 / total).toInt() else 0
+                js("window.updProgress && updProgress($pct)")
+            }
+            InstallStatus.DOWNLOADED -> js("window.updReady && updReady()")
+            InstallStatus.FAILED, InstallStatus.CANCELED -> js("window.updFail && updFail()")
+            else -> {}
+        }
+    }
+
+    private fun js(code: String) = runOnUiThread { if (pageReady) web.evaluateJavascript(code, null) }
+
     /**
-     * Offers a newer Play Store version in the page's update sheet; "later" hides it for the rest of the day.
+     * Looks for a newer Play Store version (flexible update). Nothing is downloaded until the user taps [업데이트].
+     * The page's update sheet shows it; "later" hides it for the rest of the day (auto check only).
      * Play only gives the new version code, so its name and change notes come from season.json "release"
-     * when that matches; otherwise the sheet shows without them. Silent outside Play installs.
+     * when that matches; otherwise the sheet shows without them. Always silent on failure outside Play installs;
+     * a manual check ([업데이트 확인]) reports the result to the page instead.
      */
-    private fun checkForUpdate() {
-        val manager = AppUpdateManagerFactory.create(this)
-        manager.appUpdateInfo.addOnSuccessListener { info ->
-            if (isFinishing || info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE ||
-                !info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-            ) return@addOnSuccessListener
-            val code = info.availableVersionCode()
-            if (Prefs(this).updateLaterToday(code)) return@addOnSuccessListener
+    private fun checkForUpdate(manual: Boolean = false) {
+        val manager = updateManager ?: runCatching { AppUpdateManagerFactory.create(this) }.getOrNull() ?: run {
+            if (manual) js("window.updResult && updResult('error')"); return
+        }
+        if (updateManager == null) {
             updateManager = manager
+            runCatching { manager.registerListener(installListener) }
+        }
+        manager.appUpdateInfo.addOnSuccessListener { info ->
+            if (isFinishing) return@addOnSuccessListener
+            if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                js("window.updReady && updReady()"); return@addOnSuccessListener
+            }
+            if (info.installStatus() == InstallStatus.DOWNLOADING || info.installStatus() == InstallStatus.PENDING) {
+                if (manual) js("window.updResult && updResult('busy')"); return@addOnSuccessListener
+            }
+            if (info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE ||
+                !info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+            ) {
+                if (manual) js("window.updResult && updResult('latest')"); return@addOnSuccessListener
+            }
+            val code = info.availableVersionCode()
+            if (!manual && Prefs(this).updateLaterToday(code)) return@addOnSuccessListener
             updateInfo = info
             val release = runCatching { JSONObject(Prefs(this).remoteConfig()).getJSONObject("release") }.getOrNull()
                 ?.takeIf { it.optInt("code") == code }
@@ -153,9 +188,10 @@ class MainActivity : Activity() {
                 .put("current", packageManager.getPackageInfo(packageName, 0).versionName ?: "")
                 .put("name", release?.optString("name") ?: "")
                 .put("notes", release?.optJSONArray("notes") ?: JSONArray())
+                .put("notesEn", release?.optJSONArray("notesEn") ?: JSONArray())
             pendingUpdate = "window.showUpdate && showUpdate($offer)"
             showPendingUpdate()
-        }
+        }.addOnFailureListener { if (manual) js("window.updResult && updResult('error')") }
     }
 
     private fun showPendingUpdate() {
@@ -174,6 +210,27 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Asks for a Play rating once: after a week of use, 8+ opens, never from an alarm tap. Silent on any failure. */
+    private fun maybeAskReview() {
+        val p = Prefs(this)
+        val opens = p.noteOpen()
+        if (p.reviewAsked() || fromAlarm || opens < 8 || System.currentTimeMillis() - p.firstOpen() < 7 * 24 * 3600_000L) return
+        runCatching {
+            val mgr = com.google.android.play.core.review.ReviewManagerFactory.create(this)
+            mgr.requestReviewFlow().addOnCompleteListener { t ->
+                if (t.isSuccessful && !isFinishing) {
+                    p.setReviewAsked()
+                    runCatching { mgr.launchReviewFlow(this, t.result) }
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        runCatching { updateManager?.unregisterListener(installListener) }
+        super.onDestroy()
+    }
+
     override fun onPause() {
         VolumePreview.stop(this)
         super.onPause()
@@ -186,6 +243,8 @@ class MainActivity : Activity() {
         Alarms.scheduleAll(this)
         refreshPage()
         if (System.currentTimeMillis() - Prefs(this).syncTime() > SYNC_EVERY) startSync()
+        // A flexible update finished downloading while the app was in the background: offer the restart again
+        updateManager?.appUpdateInfo?.addOnSuccessListener { if (it.installStatus() == InstallStatus.DOWNLOADED) js("window.updReady && updReady()") }
     }
 
     @Volatile private var syncing = false
@@ -270,7 +329,7 @@ class MainActivity : Activity() {
             val e = prefs.effective(base)
             events.put(
                 JSONObject()
-                    .put("key", e.key).put("name", e.name)
+                    .put("key", e.key).put("name", e.koName)
                     .put("anchor", e.anchor).put("period", e.period).put("duration", e.duration)
                     .put("on", prefs.isOn(e)).put("leads", JSONArray(prefs.leads(e)))
                     .put("sound", Alarms.soundName(this, e))
@@ -286,14 +345,21 @@ class MainActivity : Activity() {
         val pkg = packageManager.getPackageInfo(packageName, 0)
         val version = pkg.versionName
         // "What's new" once after an update; never after a fresh install
-        val whatsNew = prefs.newsSeen() != version && pkg.firstInstallTime != pkg.lastUpdateTime
+        // The last version code the user has seen is stored locally; a fresh install records it silently
+        val code = if (Build.VERSION.SDK_INT >= 28) pkg.longVersionCode.toInt() else @Suppress("DEPRECATION") pkg.versionCode
+        val seen = prefs.lastSeenCode()
+        val whatsNew = if (seen > 0) code > seen
+            else prefs.newsSeen() != version && pkg.firstInstallTime != pkg.lastUpdateTime
+        if (seen == 0 && !whatsNew) prefs.setLastSeenCode(code)
         return JSONObject()
             .put("version", version).put("whatsNew", whatsNew).put("notif", notif).put("exact", Alarms.canExact(this))
             .put("events", events)
             .put("onlyOpen", prefs.onlyOpen())
             .put("popupOff", popupOffKey() ?: JSONObject.NULL).put("lockOff", !AlarmActivity.allowed(this))
             .put("seasonRemind", prefs.seasonRemind())
-            .put("followDnd", prefs.followDnd()).put("dndNow", AlarmReceiver.phoneDnd(this))
+            .put("muted", prefs.mutedNow()).put("clRemind", prefs.clRemind()).put("clRemindMin", prefs.clRemindMin())
+            .put("mutedBosses", JSONArray(prefs.mutedBosses().toList()))
+            .put("followDnd", prefs.followDnd()).put("rampUp", prefs.rampUp()).put("lang", Lang.code(this)).put("langPref", prefs.lang()).put("dndNow", AlarmReceiver.phoneDnd(this))
             .put("phoneVol", phoneAlarmVolume())
             .put("season", prefs.remoteSeason() ?: JSONObject.NULL)
             .put("clan", Clans.featured(this) ?: JSONObject.NULL)
@@ -315,7 +381,7 @@ class MainActivity : Activity() {
             )
             .put(
                 "quiet",
-                JSONObject().put("on", prefs.quietOn()).put("start", prefs.quietStart()).put("end", prefs.quietEnd()),
+                JSONObject().put("on", prefs.quietOn()).put("start", prefs.quietStart()).put("end", prefs.quietEnd()).put("days", prefs.quietDays()),
             )
             .toString()
     }
@@ -349,18 +415,18 @@ class MainActivity : Activity() {
             }
             val link = "$PC_PAGE?$query"
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, "디아4 월드보스 알람 PC")
-                .putExtra(Intent.EXTRA_TEXT, "PC에서 열면 알림이 울려요 (탭을 열어 두세요)\n$link")
-            runOnUiThread { startActivity(Intent.createChooser(send, "PC로 링크 보내기")) }
+                .putExtra(Intent.EXTRA_SUBJECT, Lang.t("디아4 월드보스 알람 PC", "D4 Boss Alarm on PC"))
+                .putExtra(Intent.EXTRA_TEXT, Lang.t("PC에서 열면 알림이 울려요 (탭을 열어 두세요)", "Open this on your PC and it will ring (keep the tab open)") + "\n$link")
+            runOnUiThread { startActivity(Intent.createChooser(send, Lang.t("PC로 링크 보내기", "Send link to PC"))) }
         }
 
         /** PC HUD promo: plain address to the phone's share sheet (no settings in the link). */
         @JavascriptInterface
         fun sharePcHud() {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, "디아4 보스 알람 PC 프로그램")
-                .putExtra(Intent.EXTRA_TEXT, "게임 화면 위에 보스 타이머를 띄우는 PC 프로그램이에요 (Windows)\n$PC_PAGE")
-            runOnUiThread { startActivity(Intent.createChooser(send, "PC로 링크 보내기")) }
+                .putExtra(Intent.EXTRA_SUBJECT, Lang.t("디아4 보스 알람 PC 프로그램", "D4 Boss Alarm PC app"))
+                .putExtra(Intent.EXTRA_TEXT, Lang.t("게임 화면 위에 보스 타이머를 띄우는 PC 프로그램이에요 (Windows)", "A PC app that shows the boss timer over your game (Windows)") + "\n$PC_PAGE")
+            runOnUiThread { startActivity(Intent.createChooser(send, Lang.t("PC로 링크 보내기", "Send link to PC"))) }
         }
 
         @JavascriptInterface
@@ -375,9 +441,19 @@ class MainActivity : Activity() {
         fun startUpdate() = runOnUiThread {
             val manager = updateManager ?: return@runOnUiThread
             val info = updateInfo ?: return@runOnUiThread
-            @Suppress("DEPRECATION")
-            runCatching { manager.startUpdateFlowForResult(info, AppUpdateType.IMMEDIATE, this@MainActivity, REQ_UPDATE) }
+            val ok = runCatching {
+                manager.startUpdateFlowForResult(info, this@MainActivity, AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(), REQ_UPDATE)
+            }.isSuccess
+            if (!ok) js("window.updFail && updFail()")
         }
+
+        /** [다시 시작]: installs the downloaded update and restarts the app. */
+        @JavascriptInterface
+        fun completeUpdate() = runOnUiThread { runCatching { updateManager?.completeUpdate() } }
+
+        /** [업데이트 확인]: the result comes back through updResult('latest'|'error'|'busy') or the update sheet. */
+        @JavascriptInterface
+        fun checkUpdate() = runOnUiThread { checkForUpdate(manual = true) }
 
         @JavascriptInterface
         fun updateLater() {
@@ -386,7 +462,9 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun markNewsSeen() {
-            Prefs(this@MainActivity).setNewsSeen(packageManager.getPackageInfo(packageName, 0).versionName ?: "")
+            val pi = packageManager.getPackageInfo(packageName, 0)
+            Prefs(this@MainActivity).setNewsSeen(pi.versionName ?: "")
+            Prefs(this@MainActivity).setLastSeenCode(if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode.toInt() else @Suppress("DEPRECATION") pi.versionCode)
         }
 
         /** Opening the feedback tab looks for new replies (at most once a minute). */
@@ -417,9 +495,9 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun backupSettings() = runOnUiThread {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, "디아4 보스알람 설정 백업")
+                .putExtra(Intent.EXTRA_SUBJECT, Lang.t("디아4 보스알람 설정 백업", "D4 Boss Alarm settings backup"))
                 .putExtra(Intent.EXTRA_TEXT, SettingsBackup.export(this@MainActivity))
-            runCatching { startActivity(Intent.createChooser(send, "설정 백업 보내기")) }
+            runCatching { startActivity(Intent.createChooser(send, Lang.t("설정 백업 보내기", "Send settings backup"))) }
         }
 
         /** Restores from the copied backup text on the clipboard; the page gets the count back (-1 = no backup found). */
@@ -442,13 +520,19 @@ class MainActivity : Activity() {
             if (Clans.okLink(url)) runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
         }
 
+        /** Counts a clan card shown ("i") or a join/share tap ("c"); anonymous, see [Clans.stat]. */
+        @JavascriptInterface
+        fun clanStat(id: String, kind: String) {
+            Thread { runCatching { Clans.stat(applicationContext, id, kind) } }.start()
+        }
+
         /** Sends the clan's name and how to join to this phone's own chat, to open on the PC. */
         @JavascriptInterface
         fun shareClan(name: String, text: String) = runOnUiThread {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, name)
                 .putExtra(Intent.EXTRA_TEXT, text)
-            runCatching { startActivity(Intent.createChooser(send, "PC로 보내기")) }
+            runCatching { startActivity(Intent.createChooser(send, Lang.t("PC로 보내기", "Send to PC"))) }
         }
 
         @JavascriptInterface
@@ -506,6 +590,65 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setFollowDnd(on: Boolean) = Prefs(this@MainActivity).setFollowDnd(on)
 
+        /** "auto", "ko" or "en"; the page reloads itself afterwards. */
+        /** The page tells which tab is open (the banner now shows on every tab, so nothing to do). */
+        /** Shares a plain text line (e.g. the next boss time) through the phone's share sheet. */
+        @JavascriptInterface
+        fun shareText(text: String) = runOnUiThread {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            runCatching { startActivity(Intent.createChooser(send, Lang.t("공유하기", "Share"))) }
+        }
+
+        @JavascriptInterface
+        fun setPage(p: String) {}
+
+        /** Plain-language check of everything an alarm needs, one line each (already in the app language). */
+        @JavascriptInterface
+        fun diagnostics(): String {
+            val c = this@MainActivity
+            val nm = c.getSystemService(NotificationManager::class.java)
+            val am = c.getSystemService(android.app.AlarmManager::class.java)
+            val pm = c.getSystemService(android.os.PowerManager::class.java)
+            val au = c.getSystemService(android.media.AudioManager::class.java)
+            fun ok(b: Boolean) = if (b) "✓" else "✗"
+            val lines = JSONArray()
+            val notif = nm.areNotificationsEnabled()
+            lines.put(ok(notif) + Lang.t(" 알림 권한: ", " Notifications: ") + Lang.t(if (notif) "켜짐" else "꺼짐 (정보 탭에서 켜기)", if (notif) "on" else "off (turn on in the Info tab)"))
+            val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+            lines.put(ok(exact) + Lang.t(" 정확한 시간 알람: ", " Exact alarms: ") + Lang.t(if (exact) "켜짐" else "꺼짐 (몇 분 늦게 울릴 수 있어요)", if (exact) "on" else "off (may ring a few minutes late)"))
+            val full = Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
+            lines.put(ok(full) + Lang.t(" 잠금화면 알람 화면: ", " Lock-screen alarm screen: ") + Lang.t(if (full) "켜짐" else "꺼짐 (설정에서 허용 필요)", if (full) "on" else "off (allow it in settings)"))
+            val bat = pm.isIgnoringBatteryOptimizations(packageName)
+            lines.put((if (bat) "✓" else "•") + Lang.t(" 배터리 최적화: ", " Battery optimization: ") + Lang.t(if (bat) "제한 없음" else "적용 중 (알람이 늦으면 앱을 '제한 없음'으로)", if (bat) "unrestricted" else "on (if alerts are late, set the app to Unrestricted)"))
+            val vol = au.getStreamVolume(android.media.AudioManager.STREAM_ALARM) * 100 / au.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM)
+            val prefsD = Prefs(c)
+            val needVol = Schedule.events.any { prefsD.isOn(it) && prefsD.alarmVolume(it) < 0 }
+            lines.put((if (vol >= 30) "✓" else if (needVol) "✗" else "•") + Lang.t(" 알람 볼륨: ", " Alarm volume: ") + "$vol%" + if (vol < 30 && !needVol) Lang.t(" (알람별 음량을 쓰거나 알람이 꺼져 있어요)", " (alarms use their own volume or are off)") else "")
+            val dnd = nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+            lines.put((if (dnd) "•" else "✓") + Lang.t(" 폰 방해금지: ", " Phone Do Not Disturb: ") + Lang.t(if (dnd) "켜짐" else "꺼짐", if (dnd) "on" else "off"))
+            val now = System.currentTimeMillis()
+            val df = java.text.SimpleDateFormat(Lang.hmPattern(), Lang.locale())
+            for (e in Schedule.events) {
+                val on = Prefs(c).isOn(e)
+                lines.put("• " + e.name + ": " + if (on) Lang.t("다음 시작 ", "next start ") + df.format(java.util.Date(Schedule.nextStart(e, now))) else Lang.t("알림 꺼짐", "alerts off"))
+            }
+            lines.put("• " + Lang.t("앱 ", "App ") + (packageManager.getPackageInfo(packageName, 0).versionName ?: "") + " · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}")
+            return lines.toString()
+        }
+
+        @JavascriptInterface
+        fun setLang(v: String) { Prefs(this@MainActivity).setLang(v); Lang.init(this@MainActivity) }
+
+        @JavascriptInterface
+        fun setRampUp(on: Boolean) = Prefs(this@MainActivity).setRampUp(on)
+
+        /** Rings the world boss alarm now with the saved settings ("1분 전" style), so the user can check sound, volume and lock screen. */
+        @JavascriptInterface
+        fun testAlarm() {
+            val app = applicationContext
+            Thread { runCatching { AlarmReceiver.notify(app, event("boss"), System.currentTimeMillis() + 60_000L) } }.start()
+        }
+
         /** Percent used while this event rings, or -1 to keep the phone's alarm volume. */
         @JavascriptInterface
         fun setAlarmVolume(key: String, v: Int) =
@@ -526,6 +669,12 @@ class MainActivity : Activity() {
             Prefs(this@MainActivity).setOn(e, on)
             Alarms.schedule(this@MainActivity, e)
             if (on) OffReminder.clear(this@MainActivity, e) else OffReminder.schedule(this@MainActivity, e)
+        }
+
+        @JavascriptInterface
+        fun setMutedBosses(csv: String) {
+            Prefs(this@MainActivity).setMutedBosses(csv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet())
+            Alarms.scheduleAll(this@MainActivity)
         }
 
         @JavascriptInterface
@@ -565,6 +714,25 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun setQuietDays(mask: Int) {
+            Prefs(this@MainActivity).setQuietDays(mask)
+            Alarms.scheduleAll(this@MainActivity)
+        }
+
+        /** "Mute today": nothing rings until 06:00. Also used by the widget button. */
+        @JavascriptInterface
+        fun muteToday(on: Boolean) {
+            Prefs(this@MainActivity).setMuteUntil(if (on) Prefs.nextSixAm() else 0L)
+            Widgets.refreshAll(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun setChecklistRemind(on: Boolean, min: Int) {
+            Prefs(this@MainActivity).setClRemind(on, min)
+            ChecklistReminder.schedule(applicationContext)
+        }
+
+        @JavascriptInterface
         fun setQuietFor(key: String, on: Boolean) {
             val e = event(key)
             Prefs(this@MainActivity).setQuietFor(e, on)
@@ -587,7 +755,7 @@ class MainActivity : Activity() {
             val current = Alarms.soundUri(this@MainActivity, e)
             val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
                 .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
-                .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "${e.name} 알람음")
+                .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, Lang.t("${e.name} 알람음", "${e.name} alarm sound"))
                 .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                 .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, Settings.System.DEFAULT_ALARM_ALERT_URI)
                 .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)

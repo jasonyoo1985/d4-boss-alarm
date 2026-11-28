@@ -4,13 +4,15 @@ const val MIN = 60_000L
 
 data class GameEvent(
     val key: String,
-    val name: String,
+    val koName: String,
     val anchor: Long,    // a known start time, epoch millis (UTC)
     val period: Long,
     val duration: Long,
     val color: Int,
     val defaultOn: Boolean,
-)
+) {
+    val name: String get() = if (Lang.en) when (key) { "boss" -> "World Boss"; "tide" -> "Helltide"; else -> "Legion" } else koName
+}
 
 object Schedule {
     // Anchors checked against helltides.com on 2026-10-21 (legion corrected from the user's screenshot)

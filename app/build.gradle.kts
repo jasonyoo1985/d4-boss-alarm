@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "com.jaewook.d4timer"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.jaewook.d4timer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 56
-        versionName = "3.4"
+        versionCode = 66
+        versionName = "3.12"
     }
 
     // A fixed key so each new APK installs over the previous one
@@ -22,6 +22,15 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8: shrink + obfuscate code, drop unused resources (Play "DEX optimization" warning)
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -38,4 +47,6 @@ dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
     // Play flagged the old androidx.fragment 1.0.0 that app-update pulls in; this pins a current one
     implementation("androidx.fragment:fragment:1.8.9")
+    // One-time rating prompt (Play in-app review)
+    implementation("com.google.android.play:review:2.0.2")
 }

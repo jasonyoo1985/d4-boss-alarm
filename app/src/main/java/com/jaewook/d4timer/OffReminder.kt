@@ -42,7 +42,7 @@ object OffReminder {
 
     private fun channel(context: Context): NotificationManager {
         val nm = context.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "알람 꺼짐 안내", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, Lang.t("알람 꺼짐 안내", "Alarm off notices"), NotificationManager.IMPORTANCE_LOW))
         return nm
     }
 
@@ -63,19 +63,19 @@ object OffReminder {
             .setContentTitle(title).setContentText(text)
             .setContentIntent(open).setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
-            .addAction(Notification.Action.Builder(null, "다시 켜기", enable(context, e)).build())
+            .addAction(Notification.Action.Builder(null, Lang.t("다시 켜기", "Turn on"), enable(context, e)).build())
             .build())
     }
 
     /** Right after "알람 해제": confirms it and offers the way back. */
     fun showJustOff(context: Context, e: GameEvent) =
-        post(context, e, "${e.name} 알람을 껐어요", "다시 울리게 하려면 [다시 켜기]를 누르세요")
+        post(context, e, Lang.t("${e.name} 알람을 껐어요", "${e.name} alarm is off"), Lang.t("다시 울리게 하려면 [다시 켜기]를 누르세요", "Tap [Turn on] to ring again"))
 
     fun showStillOff(context: Context, e: GameEvent) {
         val prefs = Prefs(context)
         if (prefs.isOn(e) || prefs.offNotified(e)) return
         prefs.setOffNotified(e)
-        post(context, e, "${e.name} 알람이 ${DAYS}일째 꺼져 있어요", "필요하면 [다시 켜기]를 누르세요")
+        post(context, e, Lang.t("${e.name} 알람이 ${DAYS}일째 꺼져 있어요", "${e.name} alarm has been off for $DAYS days"), Lang.t("필요하면 [다시 켜기]를 누르세요", "Tap [Turn on] if you want it back"))
     }
 
     fun clear(context: Context, e: GameEvent) {

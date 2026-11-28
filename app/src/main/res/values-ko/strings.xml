@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">디아4 월드보스 알람</string>
+    <!-- Home screen label: short enough to fit under the icon -->
+    <string name="launcher_name">디아4보스알람</string>
+    <string name="widget_desc">다음 월드보스 시간과 남은 시간</string>
+    <string name="widget_small_desc">다음 월드보스 남은 시간 (작게)</string>
+    <string name="widget_label">월드보스 알람</string>
+    <string name="widget_small_label">월드보스 (작게)</string>
+</resources>

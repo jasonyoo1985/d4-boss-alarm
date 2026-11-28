@@ -11,7 +11,7 @@ import org.json.JSONObject
 object SettingsBackup {
     private const val MAGIC = "d4alarm-settings-v1"
     private val PREFIXES = listOf("on_", "leads_", "lead_", "repeat_", "quiet_", "alarm_vol_", "anchor_")
-    private val NAMES = setOf("follow_dnd", "only_open", "season_remind")
+    private val NAMES = setOf("follow_dnd", "ramp_up", "lang", "only_open", "season_remind", "cl_remind", "cl_remind_min")
 
     private fun wanted(key: String) = key in NAMES || PREFIXES.any { key.startsWith(it) }
 

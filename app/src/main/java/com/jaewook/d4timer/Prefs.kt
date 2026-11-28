@@ -58,14 +58,26 @@ class Prefs(context: Context) {
     /** The version whose "what's new" sheet was already shown. */
     fun newsSeen(): String = sp.getString("news_seen", "") ?: ""
     fun setNewsSeen(version: String) = sp.edit().putString("news_seen", version).apply()
+    /** versionCode last shown in "what's new" (0 = never recorded); a higher running code means the app was just updated. */
+    fun lastSeenCode(): Int = sp.getInt("last_seen_code", 0)
+    fun setLastSeenCode(code: Int) = sp.edit().putInt("last_seen_code", code).apply()
     /** "Later" on the update sheet: hidden for that version code until the next day. */
     fun updateLaterToday(code: Int) =
         sp.getInt("update_later_code", 0) == code && sp.getLong("update_later_day", -1) == java.time.LocalDate.now().toEpochDay()
     fun setUpdateLater(code: Int) = sp.edit().putInt("update_later_code", code)
         .putLong("update_later_day", java.time.LocalDate.now().toEpochDay()).apply()
 
-    fun remoteSeason(): org.json.JSONObject? =
-        runCatching { org.json.JSONObject(remoteConfig()).getJSONObject("season") }.getOrNull()
+    /** The running season. season.json may carry "next"; once its start time has passed it takes over, no app update needed. */
+    fun remoteSeason(): org.json.JSONObject? = runCatching {
+        val cfg = org.json.JSONObject(remoteConfig())
+        val cur = cfg.getJSONObject("season")
+        val nxt = cfg.optJSONObject("next")
+        val start = nxt?.optString("start")?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
+        val s = if (nxt != null && nxt.has("no") && start != null && System.currentTimeMillis() >= start) nxt else cur
+        // "confirmed": true means the end date is official, so drop the estimate mark
+        if (s.optBoolean("confirmed", false)) s.put("estimate", false)
+        s
+    }.getOrNull()
 
     /** {"boss": {"anchor": "2026-10-21T13:00:00Z", "periodMin": 210, "durationMin": 15}} in season.json "schedule". */
     private fun override(e: GameEvent): GameEvent? = runCatching {
@@ -104,6 +116,20 @@ class Prefs(context: Context) {
     fun quietFor(e: GameEvent) = sp.getBoolean("quiet_ev_${e.key}", true)
     fun setQuietFor(e: GameEvent, on: Boolean) = sp.edit().putBoolean("quiet_ev_${e.key}", on).apply()
 
+    /** Weekdays the quiet hours apply to: bit 0 = Monday .. bit 6 = Sunday (all by default). */
+    fun quietDays() = sp.getInt("quiet_days", 127)
+    fun setQuietDays(mask: Int) = sp.edit().putInt("quiet_days", mask and 127).apply()
+
+    /** "Mute today": no alarm rings until this time (next 06:00). 0 = off. */
+    fun muteUntil() = sp.getLong("mute_until", 0L)
+    fun setMuteUntil(t: Long) = sp.edit().putLong("mute_until", t).apply()
+    fun mutedNow() = muteUntil() > System.currentTimeMillis()
+
+    /** Daily checklist reminder (off by default), minutes from midnight. */
+    fun clRemind() = sp.getBoolean("cl_remind", false)
+    fun clRemindMin() = sp.getInt("cl_remind_min", 21 * 60)
+    fun setClRemind(on: Boolean, min: Int) = sp.edit().putBoolean("cl_remind", on).putInt("cl_remind_min", min).apply()
+
     fun isQuiet(time: Long, e: GameEvent? = null): Boolean {
         if (!quietOn()) return false
         if (e != null && !quietFor(e)) return false
@@ -112,10 +138,31 @@ class Prefs(context: Context) {
         if (s == e) return false
         val cal = java.util.Calendar.getInstance().apply { timeInMillis = time }
         val m = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
-        return if (s < e) m in s until e else m >= s || m < e
+        val inWin = if (s < e) m in s until e else m >= s || m < e
+        if (!inWin) return false
+        // The part of a night window after midnight belongs to the day it started on
+        var dow = cal.get(java.util.Calendar.DAY_OF_WEEK) // Sunday = 1
+        if (s > e && m < e) dow = if (dow == 1) 7 else dow - 1
+        val bit = (dow + 5) % 7 // Monday = 0 .. Sunday = 6
+        return quietDays() and (1 shl bit) != 0
     }
 
     /** Stay silent while the phone's Do Not Disturb is on (see [AlarmReceiver.phoneDnd]). */
+    /** The ringing starts quiet and rises to full over a few seconds, so it doesn't startle; on by default. */
+    /** Rating prompt: asked at most once, after a week of use and several opens. */
+    fun noteOpen(): Int {
+        if (sp.getLong("first_open", 0L) == 0L) sp.edit().putLong("first_open", System.currentTimeMillis()).apply()
+        val n = sp.getInt("opens", 0) + 1
+        sp.edit().putInt("opens", n).apply()
+        return n
+    }
+    fun firstOpen() = sp.getLong("first_open", System.currentTimeMillis())
+    fun reviewAsked() = sp.getBoolean("review_asked", false)
+    fun setReviewAsked() = sp.edit().putBoolean("review_asked", true).apply()
+    fun lang() = sp.getString("lang", "auto") ?: "auto"
+    fun setLang(v: String) = sp.edit().putString("lang", v).apply()
+    fun rampUp() = sp.getBoolean("ramp_up", true)
+    fun setRampUp(on: Boolean) = sp.edit().putBoolean("ramp_up", on).apply()
     fun followDnd() = sp.getBoolean("follow_dnd", false)
     fun setFollowDnd(on: Boolean) = sp.edit().putBoolean("follow_dnd", on).apply()
 
@@ -151,6 +198,12 @@ class Prefs(context: Context) {
     fun clanMineStatus(): String = sp.getString("clan_mine", "") ?: ""
     fun setClanMineStatus(json: String) = sp.edit().putString("clan_mine", json).apply()
 
+    /** Anonymous impression/click counts waiting to be sent: {"clanId": {"i": n, "c": n}}; see [Clans.stat]. */
+    fun clanStats(): String = sp.getString("clan_stats", "") ?: ""
+    fun setClanStats(json: String) = sp.edit().putString("clan_stats", json).apply()
+    fun clanStatsAt(): Long = sp.getLong("clan_stats_at", 0)
+    fun setClanStatsAt(t: Long) = sp.edit().putLong("clan_stats_at", t).apply()
+
     /** Clans the user follows; their events show in the schedule tab. */
     fun clanFollowing(): Set<String> = sp.getStringSet("clan_following", emptySet()) ?: emptySet()
     fun setClanFollowing(ids: Set<String>) = sp.edit().putStringSet("clan_following", ids).apply()
@@ -172,7 +225,25 @@ class Prefs(context: Context) {
             .distinctBy { it.first.lowercase() }
     }
 
+    /** Boss names (lowercase) whose spawns the user doesn't want alarms for. */
+    fun mutedBosses(): Set<String> = sp.getStringSet("muted_bosses", emptySet()) ?: emptySet()
+    fun setMutedBosses(s: Set<String>) = sp.edit().putStringSet("muted_bosses", s).apply()
+    /** false only when the boss names for this spawn are known and every one is muted. */
+    fun bossWanted(start: Long): Boolean {
+        val muted = mutedBosses()
+        if (muted.isEmpty()) return true
+        val names = bossesAt(start).map { it.first.lowercase().removePrefix("the ") }
+        return names.isEmpty() || names.any { it !in muted }
+    }
+
     companion object {
+        /** Next 06:00 local time, when "mute today" ends. */
+        fun nextSixAm(): Long {
+            val c = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 6); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }
+            if (c.timeInMillis <= System.currentTimeMillis()) c.add(java.util.Calendar.DAY_OF_YEAR, 1)
+            return c.timeInMillis
+        }
+
         const val SILENT = "silent"
         const val MAX_LEADS = 3
     }

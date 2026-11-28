@@ -20,13 +20,18 @@ object Widgets {
     }
 
     /** Start shown for [e] (the running one while live) and the moment the widget must redraw. */
-    fun next(e: GameEvent, now: Long): Triple<Boolean, Long, Long> {
+    fun next(e: GameEvent, now: Long, prefs: Prefs? = null): Triple<Boolean, Long, Long> {
         val live = Schedule.isLive(e, now)
-        val start = if (live) Schedule.lastStart(e, now) else Schedule.nextStart(e, now)
+        var start = if (live) Schedule.lastStart(e, now) else Schedule.nextStart(e, now)
+        // Skip spawns whose bosses the user muted (world boss only)
+        if (prefs != null && e.key == "boss" && !live) {
+            var g = 0
+            while (!prefs.bossWanted(start) && g++ < 12) start += e.period
+        }
         return Triple(live, start, if (live) start + e.duration else start)
     }
 
-    fun hm(t: Long): String = SimpleDateFormat("HH:mm", Locale.KOREA).format(Date(t))
+    fun hm(t: Long): String = SimpleDateFormat(Lang.hmPattern(), Lang.locale()).format(Date(t))
 
     fun openApp(context: Context) =
         PendingIntent.getActivity(context, 400, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -66,9 +71,9 @@ class SmallWidget : AppWidgetProvider() {
             if (ids.isEmpty()) return
             val e = Prefs(context).effective(Schedule.byKey("boss"))
             val now = System.currentTimeMillis()
-            val (live, start, target) = Widgets.next(e, now)
+            val (live, start, target) = Widgets.next(e, now, Prefs(context))
             val views = RemoteViews(context.packageName, R.layout.widget_small).apply {
-                setTextViewText(R.id.ws_label, if (live) "월드보스 진행 중" else "월드보스 " + Widgets.hm(start))
+                setTextViewText(R.id.ws_label, if (live) Lang.t("월드보스 진행 중", "World Boss live") else Lang.t("월드보스 ", "World Boss ") + Widgets.hm(start))
                 Widgets.countdown(this, R.id.ws_count, target, now)
                 setOnClickPendingIntent(R.id.ws_root, Widgets.openApp(context))
             }

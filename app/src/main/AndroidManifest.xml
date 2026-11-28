@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
 
     <application
+        android:name=".App"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -51,13 +52,21 @@
             android:exported="false" />
 
         <receiver
+            android:name=".ChecklistReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".ClanWatchReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".OffReceiver"
             android:exported="false" />
 
         <receiver
             android:name=".BossWidget"
             android:exported="true"
-            android:label="월드보스 알람">
+            android:label="@string/widget_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -69,7 +78,7 @@
         <receiver
             android:name=".SmallWidget"
             android:exported="true"
-            android:label="월드보스 (작게)">
+            android:label="@string/widget_small_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

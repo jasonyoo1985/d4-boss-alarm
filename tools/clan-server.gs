@@ -15,6 +15,7 @@
  *  - 신고 : 사용자가 누른 신고
  *  - 설정 : 자리 수, 노출 기간, 유료 모드, 비밀번호
  *  - 기록 : 노출이 끝난 클랜의 이력 (투명성 공개용)
+ *  - 통계 : 클랜별 날짜별 익명 노출·클릭 수 (3.5부터)
  *
  * 개인정보는 받지 않습니다. 신청에는 클랜의 공개 정보만, 신고에는 클랜 번호만 담깁니다.
  */
@@ -25,6 +26,7 @@ var SHEETS = {
   report: ['시각', '클랜번호', '사유', '신고폰'],
   config: ['항목', '값'],
   log: ['클랜명', '시작', '종료', '노출수'],
+  stats: ['날짜', '클랜번호', '노출', '클릭'],
 };
 var DEFAULTS = [
   ['비밀번호', 'changeme'],
@@ -55,7 +57,7 @@ function sheet_(name) {
   return sh;
 }
 function nameKey_(name) {
-  return { '신청': 'apply', '신고': 'report', '설정': 'config', '기록': 'log' }[name];
+  return { '신청': 'apply', '신고': 'report', '설정': 'config', '기록': 'log', '통계': 'stats' }[name];
 }
 function rows_(name) {
   var sh = sheet_(name);
@@ -174,6 +176,7 @@ function doPost(e) {
   if (action === 'report') return report_(p);
   if (action === 'stop') return stopMine_(p);
   if (action === 'admin') return admin_(p);
+  if (action === 'stat') return stat_(p);
   return text_('');
 }
 
@@ -262,6 +265,68 @@ function stopMine_(p) {
   }
 }
 
+/** 날짜를 20261114 같은 숫자로 (한국 시간 기준) */
+function dayNum_(d) {
+  return Number(Utilities.formatDate(d, 'Asia/Seoul', 'yyyyMMdd'));
+}
+
+/** 최근 days일의 클랜별 노출·클릭 합계 {번호: {i, c}} */
+function statsMap_(days) {
+  var from = dayNum_(new Date(Date.now() - (days - 1) * 24 * 3600 * 1000));
+  var out = {};
+  rows_('통계').forEach(function (r) {
+    if (Number(r[0]) < from) return;
+    var k = String(r[1]);
+    if (!out[k]) out[k] = { i: 0, c: 0 };
+    out[k].i += Number(r[2] || 0);
+    out[k].c += Number(r[3] || 0);
+  });
+  return out;
+}
+
+/**
+ * 앱이 모아 보내는 익명 노출·클릭 수. 클랜 번호와 숫자만 받아요 (폰을 알 수 있는 값은 없어요).
+ * 한 번에 최대 20개 클랜, 클랜당 노출 300·클릭 100까지만 받아 장난으로 부풀리는 걸 막아요.
+ */
+function stat_(p) {
+  var data;
+  try { data = JSON.parse(String(p.data || '{}')); } catch (err) { return text_(''); }
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return text_('');
+  try {
+    var apply = sheet_('신청'), last = apply.getLastRow();
+    var sh = sheet_('통계'), today = dayNum_(new Date());
+    var values = sh.getDataRange().getValues();
+    var n = 0;
+    for (var key in data) {
+      if (++n > 20) break;
+      var id = Number(key);
+      if (!(id >= 2 && id <= last) || !data[key] || data[key].length < 2) continue;
+      var imp = Math.max(0, Math.min(300, Math.floor(Number(data[key][0]) || 0)));
+      var clk = Math.max(0, Math.min(100, Math.floor(Number(data[key][1]) || 0)));
+      if (!imp && !clk) continue;
+      var row = 0;
+      for (var i = values.length - 1; i >= 1; i--) {
+        if (Number(values[i][0]) === today && Number(values[i][1]) === id) { row = i + 1; break; }
+      }
+      if (row) {
+        sh.getRange(row, 3, 1, 2).setValues([[Number(values[row - 1][2] || 0) + imp, Number(values[row - 1][3] || 0) + clk]]);
+        values[row - 1][2] = Number(values[row - 1][2] || 0) + imp;
+        values[row - 1][3] = Number(values[row - 1][3] || 0) + clk;
+      } else {
+        sh.appendRow([today, id, imp, clk]);
+        values.push([today, id, imp, clk]);
+      }
+      // 신청 탭의 [노출수] 칸에는 누적 노출을 쌓아요
+      var cell = apply.getRange(id, 13);
+      cell.setValue(Number(cell.getValue() || 0) + imp);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return text_('ok');
+}
+
 /** 신청한 폰이 자기 신청의 상태와 거절 사유를 확인합니다 (토큰을 아는 폰만). */
 function mine_(token) {
   if (token.length < 8) return json_({});
@@ -272,8 +337,9 @@ function mine_(token) {
   if (state === '예약') {
     for (var k = 1; k <= last; k++) if (String(values[k][9]).trim() === '예약') pos++;
   }
+  var st = statsMap_(7)[String(last + 1)] || { i: 0, c: 0 };
   return json_({ name: String(r[2] || ''), state: state, reason: state === '거절' ? String(r[14] || '') : '',
-    pos: pos, ends: r[11] ? new Date(r[11]).getTime() : 0, time: r[0] ? new Date(r[0]).getTime() : 0 });
+    imp7: st.i, clk7: st.c, pos: pos, ends: r[11] ? new Date(r[11]).getTime() : 0, time: r[0] ? new Date(r[0]).getTime() : 0 });
 }
 
 /**
@@ -314,9 +380,11 @@ function admin_(p) {
   var id = Number(p.id || 0);
 
   if (act === 'list') {
-    var out = [];
+    var out = [], sm = statsMap_(7);
     rows_('신청').forEach(function (r, i) {
+      var st7 = sm[String(i + 2)] || { i: 0, c: 0 };
       out.push({
+        imp7: st7.i, clk7: st7.c,
         id: String(i + 2), time: r[0] ? new Date(r[0]).getTime() : 0, name: String(r[2] || ''),
         line: String(r[3] || ''), when: String(r[4] || ''), chat: String(r[5] || ''),
         discord: String(r[6] || ''), tag: String(r[7] || ''), contact: String(r[8] || ''),

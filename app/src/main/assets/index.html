@@ -249,6 +249,23 @@ svg{display:block}
 .dev-v{font-size:13.5px;color:#8cc4ff;white-space:nowrap}
 .dev-go{font-size:26px;color:#8cc4ff;line-height:1}
 
+
+/* checklist (3.8) */
+.cl{border-radius:16px;background:#0f0b0a;border:1px solid var(--line);margin:0 0 14px;overflow:hidden}
+.cl-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;font-weight:700;font-size:15px;cursor:pointer}
+.cl-h .cnt{font-size:12.5px;color:var(--muted);font-weight:600}
+.cl-b{padding:0 14px 10px}
+.cl-sec{margin:6px 0 2px;font-size:12.5px;color:#e2c179;font-weight:700}
+.cl-row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;border-top:1px solid rgba(255,255,255,.05)}
+.cl-row .bx{width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(255,255,255,.35);flex:none;display:grid;place-items:center;color:#0f0b0a;font-size:15px;font-weight:900}
+.cl-row.done .bx{background:#e2483f;border-color:#e2483f}
+.cl-row.done .tx{opacity:.5;text-decoration:line-through}
+.cl-row .tx{flex:1;min-width:0}
+.cl-row .rm{color:var(--muted);padding:0 6px;font-size:16px}
+.cl-add{display:flex;gap:8px;margin-top:8px}
+.cl-add input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#1a1312;color:#fff;font:inherit;font-size:14px}
+.cl-add button,.cl-ed{padding:7px 12px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700;font-size:13px}
+.cl-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
 /* ---------- bottom nav ---------- */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 8px calc(6px + var(--sab));
   display:grid;grid-template-columns:repeat(6,1fr);background:rgba(8,6,6,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
@@ -265,12 +282,25 @@ svg{display:block}
   max-height:calc(100vh - var(--sat) - 16px);overflow-y:auto;
   transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .open .scrim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
-.up-art{height:96px;border-radius:16px;margin:0 0 16px;background:url(img/hero.jpg) center 30%/cover;border:1px solid rgba(255,59,47,.3)}
-.up-sub{margin:-8px 0 12px;font-size:14px;color:var(--muted)}
-.up-notes{margin:0 0 18px;padding-left:20px;font-size:14.5px;line-height:1.6}
-.up-notes:empty{display:none}
-.up-btns{display:flex;justify-content:flex-end;gap:10px}
-.up-btns button{height:44px;padding:0 20px;border-radius:22px;font-size:15px;font-weight:800}
+.up-sub{margin:2px 0 8px;font-size:13.5px;color:var(--muted)}
+.up-sub b{color:#e7d9cf;font-weight:600}
+.up-en{font-size:12px;color:var(--muted);font-weight:500;margin-left:6px}
+.up-notes{margin:0 0 6px}.up-notes:empty{display:none}
+.up-it{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.up-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:rgba(255,59,47,.14);border:1px solid rgba(255,59,47,.3)}
+.up-it h3{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.up-imp{font-size:10.5px;font-weight:800;color:#fff;background:#d32f2f;border-radius:8px;padding:2px 7px;box-shadow:0 0 10px rgba(211,47,47,.5)}
+.up-fix{font-size:10.5px;font-weight:800;color:#fff;background:#3b7f5a;border-radius:8px;padding:2px 7px}
+.up-imv{font-size:10.5px;font-weight:800;color:#fff;background:#3a6fb0;border-radius:8px;padding:2px 7px}
+.up-bar{height:10px;border-radius:5px;background:#2a1f1c;overflow:hidden;margin:6px 0 2px}
+.up-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3b2f,#ff8a3d);transition:width .3s}
+.up-new{font-size:10.5px;font-weight:800;color:#fff;background:#e0562a;border-radius:8px;padding:2px 7px}
+.up-it p{margin:2px 0 0;font-size:13px;line-height:1.5;color:#c9bdb4}
+.up-try{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:#ffb3ac;background:none;border:1px solid rgba(255,59,47,.5);border-radius:14px;padding:4px 12px}
+.up-hd{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;font-weight:800;color:#ffb3ac}
+.up-btns{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.up-note{font-size:12px;color:var(--dim)}
+.up-btns button{height:44px;padding:0 22px;border-radius:22px;font-size:15px;font-weight:800}
 .up-later{border:1px solid var(--line);color:#d7ccc4;background:#1a1312}
 .up-go{color:#fff;background:linear-gradient(180deg,rgba(255,59,47,.9),rgba(255,59,47,.6));box-shadow:0 0 18px rgba(255,59,47,.35)}
 .grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:0 auto 14px}
@@ -292,6 +322,7 @@ svg{display:block}
 .calib .u{color:var(--muted);font-size:14px}
 .calib input.t{width:128px}
 .ext-link{display:block;width:100%;height:40px;margin-bottom:10px;border-radius:10px;border:1px dashed rgba(var(--rgb),.6);color:var(--c2,#fff);font-size:13.5px;background:transparent}
+.linkrow{display:flex;justify-content:center;gap:18px;margin-top:8px}.linkrow .fix-link{margin:0}
 .fix-link{display:block;margin:8px auto 0;font-size:12.5px;color:var(--muted);text-decoration:underline;background:none}
 .calib .save{margin-left:auto;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--c);color:#fff;font-weight:700;background:rgba(var(--rgb),.22)}
 .hint{font-size:12.5px;color:var(--dim);margin:0 0 16px;line-height:1.5}
@@ -477,6 +508,10 @@ svg{display:block}
 .cta-red small{font-size:11.5px;color:#f1c9a0;text-shadow:0 1px 2px #000}
 .cta-red:active{filter:brightness(1.15)}
 /* 하단 클랜 탭: 왕관 + 붉은 소용돌이 */
+.lang-en .en{display:none}
+.lang-en .info-row .k>.sub,.lang-en .info-row .k>.u,.lang-en .info-row .k>span:not(.en){display:block;margin-top:2px}
+.lang-en .nav{grid-template-columns:repeat(5,1fr)}
+.lang-en .nav-clan,.lang-en #p-clan,.lang-en #clan-card,.lang-en #clan-line{display:none!important}
 .nav-clan{overflow:visible}
 .nav-clan svg:not(.nc-crown){position:relative}
 .nav-clan .nc-crown{position:absolute;top:1px;left:calc(50% + 9px);width:15px;height:10px;filter:drop-shadow(0 0 4px rgba(255,170,110,.8))}
@@ -554,7 +589,7 @@ svg{display:block}
   </header>
 
   <nav class="seg" role="tablist" id="seg"></nav>
-  <div class="page"><button class="hud-banner" id="hud-banner" hidden><span class="t">🖥 PC 게임 화면 위에 보스 타이머 띄우기 <span style="opacity:.8;font-weight:600">· PC 프로그램</span></span><span class="x" id="hud-x" aria-label="줄이기">줄이기</span><span class="m">🖥 PC 프로그램 · 펼치기 ▾</span></button><div class="clan-card" id="clan-card" hidden></div><div class="quiet-banner" id="quiet-banner" hidden></div><div class="quiet-banner vol-banner" id="popup-banner" hidden></div><div class="quiet-banner vol-banner" id="vol-banner" hidden></div><button class="clan-line notice-line" id="notice-line" hidden></button><button class="clan-line" id="clan-line" hidden></button><div class="season" id="season" hidden></div><div class="cards" id="cards"></div>
+  <div class="page"><button class="hud-banner" id="hud-banner" hidden><span class="t">🖥 PC 게임 화면 위에 보스 타이머 띄우기 <span style="opacity:.8;font-weight:600">· PC 프로그램</span></span><span class="x" id="hud-x" aria-label="줄이기">줄이기</span><span class="m">🖥 PC 프로그램 · 펼치기 ▾</span></button><div class="clan-card" id="clan-card" hidden></div><div class="quiet-banner" id="quiet-banner" hidden></div><div class="quiet-banner vol-banner" id="popup-banner" hidden></div><div class="quiet-banner vol-banner" id="vol-banner" hidden></div><div class="quiet-banner vol-banner" id="mute-banner" hidden></div><div class="quiet-banner vol-banner" id="diag-banner" hidden></div><button class="clan-line notice-line" id="notice-line" hidden></button><button class="clan-line" id="clan-line" hidden></button><div class="season" id="season" hidden></div><div class="cards" id="cards"></div>
   <a href="#" class="dev-card">
     <span class="dev-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><circle cx="7" cy="7" r=".9" fill="currentColor"/><circle cx="7" cy="17" r=".9" fill="currentColor"/></svg></span>
     <span class="dev-tx"><span class="dev-k">개발자 운영 사이트<span class="en b">Developer's site</span></span><span class="dev-v">stackupinfra.com (IT 인프라 입문 홈페이지)</span></span>
@@ -566,6 +601,7 @@ svg{display:block}
 <section id="p-schedule" class="page" hidden>
   <h1 class="page-title">SCHEDULE</h1>
   <p class="page-sub">앞으로 24시간 동안의 이벤트 일정<span class="en b">Next 24 hours</span></p>
+  <p class="page-sub" id="sch-checked" style="margin-top:-4px;font-size:12px;opacity:.75"></p>
   <div class="filters" id="filters"></div>
   <div id="sched-list"></div>
 </section>
@@ -574,6 +610,10 @@ svg{display:block}
 <section id="p-builds" class="page" hidden>
   <h1 class="page-title">GUIDES</h1>
   <p class="page-sub">이번 시즌 빌드 티어와 보스별 드롭 아이템<span class="en b">Season build tiers and boss loot</span></p>
+  <div class="cl" id="cl">
+    <div class="cl-h" id="cl-h"><span>체크리스트<span class="en b">Checklist</span></span><span class="cnt" id="cl-cnt"></span></div>
+    <div class="cl-b" id="cl-b" hidden></div>
+  </div>
   <a href="#" class="tier-card" data-url="https://op.gg/ko/diablo4/tier-list">
     <span class="tier-s">S</span>
     <span class="dev-tx"><span class="dev-k">시즌 빌드 티어 리스트<span class="en b">Build tier list</span></span><span class="tier-v">엔드게임 · 레벨링 · 푸시</span></span>
@@ -609,7 +649,7 @@ svg{display:block}
     <div class="info-row"><span class="k">알림 허용<span class="en b">Notifications</span></span><span class="v" id="st-notif"></span><button class="fix" id="fix-notif" hidden>켜기</button></div>
     <div class="tip" id="tip-popup">
       <div class="tip-h"><span>알림을 처음부터 크게 보려면<span class="en b">Galaxy: show alerts expanded</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
-      <div class="tip-b">
+      <div class="tip-b" data-en-html="&lt;p&gt;Galaxy phones show alerts as a small pill first, and you must tap the arrow to see the buttons. Change this and the [Stop] [Skip this one] [Turn off] buttons show expanded from the start.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Phone &lt;b&gt;Settings&lt;/b&gt; → &lt;b&gt;Notifications&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Tap &lt;b&gt;Notification pop-up style&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Under &lt;b&gt;Brief&lt;/b&gt;, in &lt;b&gt;Apps to show in detail&lt;/b&gt; (or similar), turn on &lt;b&gt;D4 Boss Timer&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;muted&quot;&gt;To expand every app, choose &lt;b&gt;Detailed&lt;/b&gt;&lt;/span&gt;&lt;/li&gt;&lt;/ol&gt;&lt;p class=&quot;muted&quot;&gt;Menu names vary by One UI version. If you can't find it, search &quot;pop-up style&quot; at the top of Settings.&lt;/p&gt;">
         <p>갤럭시는 알림을 작은 알약 모양으로 먼저 띄우고, 화살표를 눌러야 버튼이 보이는 경우가 있어요. 아래처럼 바꾸면 처음부터 [알람 해제] [이번 회만] [끄기] 버튼까지 크게 보여요.</p>
         <ol>
           <li>폰 <b>설정</b> → <b>알림</b></li>
@@ -621,7 +661,7 @@ svg{display:block}
     </div>
     <div class="tip" id="tip-watch">
       <div class="tip-h"><span>갤럭시워치에서 알림 받기<span class="en b">Galaxy Watch alerts</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
-      <div class="tip-b">
+      <div class="tip-b" data-en-html="&lt;p&gt;Nothing to install. Phone alerts also show on your watch.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Open the &lt;b&gt;Galaxy Wearable&lt;/b&gt; app on your phone&lt;/li&gt;&lt;li&gt;&lt;b&gt;Watch settings&lt;/b&gt; → &lt;b&gt;Notifications&lt;/b&gt;&lt;/li&gt;&lt;li&gt;In &lt;b&gt;Manage app notifications&lt;/b&gt; (or &lt;b&gt;More&lt;/b&gt;), turn on &lt;b&gt;D4 Boss Timer&lt;/b&gt;&lt;/li&gt;&lt;/ol&gt;&lt;p class=&quot;muted&quot;&gt;While you're using the phone, alerts may not reach the watch. Turn on &lt;b&gt;Show notifications while phone is in use&lt;/b&gt; to always get them. You can use the alert buttons on the watch too.&lt;/p&gt;">
         <p>따로 설치할 건 없어요. 폰 알림이 워치로 같이 와요.</p>
         <ol>
           <li>폰에서 <b>Galaxy Wearable</b> 앱 열기</li>
@@ -655,13 +695,36 @@ svg{display:block}
       <input class="time-in" type="time" id="q-end" aria-label="끝"><span class="u">까지</span>
     </div>
     <div class="info-row q-evs"><span class="u">적용</span><div class="q-chips" id="q-evs"></div></div>
+    <div class="info-row q-evs"><span class="u">요일</span><div class="q-chips" id="q-days"></div></div>
   </div>
   <div class="info-block">
     <div class="info-row"><span class="k">폰 방해금지 모드 따르기<span class="en b">Follow phone Do Not Disturb</span><span class="v" style="font-size:12.5px">폰이 방해금지일 때 이 앱 알림도 울리지 않아요</span></span>
       <button class="switch quiet-sw" role="switch" id="follow-dnd" aria-label="폰 방해금지 모드 따르기"></button></div>
   </div>
   <div class="info-block">
-    <div class="info-row"><span class="k">시즌 종료 알림<span class="en b">Season-end reminder</span><span class="v" style="font-size:12.5px">시즌이 끝나기 7일 전과 하루 전 낮 12시에 알려줘요</span></span>
+    <div class="info-row"><span class="k">언어 · Language</span><div class="q-chips" id="lang-sw" style="flex:none;width:210px"><button data-l="auto">자동</button><button data-l="ko">한국어</button><button data-l="en">English</button></div></div>
+    <div class="info-row"><span class="k">알람 소리 서서히 키우기<span class="en b">Gradual volume rise</span><span class="v" style="font-size:12.5px">알람이 작게 시작해 몇 초 동안 커져요</span></span>
+      <button class="switch quiet-sw" role="switch" id="ramp-up" aria-label="알람 소리 서서히 키우기"></button></div>
+    <div class="info-row"><span class="k">알람 진단<span class="en b">Alarm check</span><span class="v" style="font-size:12.5px" id="diag-sub">알림이 안 울릴 때 확인할 항목이에요</span></span>
+      <button id="diag-btn" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">확인하기</button></div>
+    <div class="info-row"><span class="k">업데이트 확인<span class="en b">Check for updates</span><span class="v" style="font-size:12.5px" id="ver-sub">새 버전이 있는지 Google Play에서 확인해요</span></span>
+      <button id="upd-btn" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">확인하기</button></div>
+    <div class="info-row"><span class="k">새 소식 보기<span class="en b">What's new</span><span class="v" style="font-size:12.5px">지금 버전에서 달라진 점을 봐요</span></span>
+      <button id="news-btn" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">보기</button></div>
+    <div class="info-row"><span class="k">지난 업데이트<span class="en b">Past updates</span><span class="v" style="font-size:12.5px">예전 버전에서 바뀐 점을 다시 봐요</span></span>
+      <button id="hist-btn" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">보기</button></div>
+    <div class="info-row"><span class="k">알림 테스트<span class="en b">Test alarm</span><span class="v" style="font-size:12.5px">지금 설정으로 월드보스 알람을 한 번 울려봐요</span></span>
+      <button id="test-alarm" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">울려보기</button></div>
+  </div>
+  <div class="info-block">
+    <div class="info-row"><span class="k">오늘 하루 알람 끄기<span class="en b">Mute today</span><span class="v" style="font-size:12.5px">내일 새벽 6시까지 모든 알람이 울리지 않아요</span></span>
+      <button class="switch quiet-sw" role="switch" id="mute-today" aria-label="오늘 하루 알람 끄기"></button></div>
+    <div class="info-row"><span class="k">체크리스트 알림<span class="en b">Checklist reminder</span><span class="v" style="font-size:12.5px">매일 정한 시간에 체크리스트를 확인하라고 알려줘요</span></span>
+      <button class="switch quiet-sw" role="switch" id="cl-remind" aria-label="체크리스트 알림"></button></div>
+    <div class="info-row q-evs"><span class="u">시간</span><div class="q-chips" id="cl-times"></div></div>
+  </div>
+  <div class="info-block">
+    <div class="info-row"><span class="k">시즌 종료 알림<span class="en b">Season-end reminder</span><span class="v" style="font-size:12.5px">시즌이 끝나기 3일 전과 하루 전 낮 12시에 알려줘요</span></span>
       <button class="switch quiet-sw" role="switch" id="season-remind" aria-label="시즌 종료 알림"></button></div>
   </div>
   <div class="info-block">
@@ -714,8 +777,8 @@ svg{display:block}
   <button data-go="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01" stroke-width="2.6"/></svg>일정</button>
   <button data-go="builds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5L18 3h3v3l-3.5 8.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>공략</button>
   <button data-go="clan" class="nav-clan"><span class="nc-glow"></span><svg class="nc-crown" viewBox="0 0 24 16"><path d="M2 13L1 3l6 4 5-6 5 6 6-4-1 10z" fill="#f2b98a"/><rect x="2" y="13.6" width="20" height="2.2" rx="1" fill="#f2b98a"/><circle cx="1.5" cy="2.5" r="1.6" fill="#f2b98a"/><circle cx="12" cy="1.3" r="1.6" fill="#f2b98a"/><circle cx="22.5" cy="2.5" r="1.6" fill="#f2b98a"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8l7.5 2.8v5.8c0 4.7-3.2 8.8-7.5 10-4.3-1.2-7.5-5.3-7.5-10V5.6L12 2.8z"/><path d="M8.5 11.5l2.5 2.5 4.5-4.5"/></svg>클랜</button>
-  <button data-go="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="2.6"/></svg>정보</button>
   <button data-go="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>의견</button>
+  <button data-go="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="2.6"/></svg>정보</button>
 </nav>
 
 <div id="hud-wrap" style="--rgb:37,99,235">
@@ -733,11 +796,10 @@ svg{display:block}
   <div class="scrim" id="up-scrim"></div>
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="grab"></div>
-    <div class="up-art"></div>
-    <h2 id="up-title"></h2>
+    <h2><span id="up-title"></span><span class="up-en" id="up-en"></span></h2>
     <p class="up-sub" id="up-sub"></p>
-    <ul class="up-notes" id="up-notes"></ul>
-    <div class="up-btns"><button class="up-later" id="up-later">나중에</button><button class="up-go" id="up-go">업데이트</button></div>
+    <div class="up-notes" id="up-notes"></div>
+    <div class="up-btns"><span class="up-note" id="up-note"></span><span style="display:flex;gap:10px"><button class="up-later" id="up-later">나중에</button><button class="up-go" id="up-go">업데이트</button></span></div>
   </div>
 </div>
 
@@ -757,7 +819,12 @@ svg{display:block}
     <div class="grab"></div>
     <h2 id="sh-title"></h2>
     <p class="lbl">언제 알려드릴까요? <span style="font-weight:400">· 최대 3개까지 고를 수 있어요</span> <span class="en">Remind me</span></p>
+    <div class="leads" id="sh-presets" style="grid-template-columns:1fr 1fr;margin-bottom:8px"></div>
     <div class="leads" id="sh-leads"></div>
+    <div id="sh-bosses-wrap" hidden>
+      <p class="lbl">알람 받을 보스 <span style="font-weight:400">· 끈 보스만 나오는 회차는 건너뛰어요</span> <span class="en">Bosses</span></p>
+      <div class="leads" id="sh-bosses" style="grid-template-columns:1fr 1fr"></div>
+    </div>
     <p class="lbl">알람음 <span class="en">Sound</span></p>
     <button class="sound-row" id="sh-sound">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
@@ -806,17 +873,20 @@ const CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
 const BELL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17 17 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M2 2l20 20"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
-const LEADS = [0, 1, 3, 5, 10, 15];
+const LEADS = [0, 1, 3, 5, 10, 15, 20, 30, 60];
+// 한 번에 고르는 알림 조합 (위 버튼으로 직접 바꿀 수도 있어요)
+const PRESETS = [[[0], "정각에만", "At start only"], [[5], "5분 전", "5 min before"], [[10, 1], "10분·1분 전", "10 & 1 min before"], [[10, 5, 0], "10·5분 전 + 정각", "10, 5 min + start"]];
+const BOSS_NAMES = [["wandering death", "방랑하는 죽음"], ["avarice", "아바리스"], ["ashava", "아샤바"], ["azmodan", "아즈모단"]];
 const MAX_LEADS = 3;
 // Built-in fallback; the app passes the newer season.json from GitHub (kept current by a daily job) as S.season
-const SEASON_DEFAULT = { no: 15, name: "Season of Hell's Legacy", nameKo: "", start: "2026-09-15T17:00:00Z", end: "2026-12-01T17:30:00Z", estimate: false };
+const SEASON_DEFAULT = { no: 15, name: "Season of Hell's Legacy", nameKo: "", start: "2026-09-15T17:00:00Z", end: "2026-12-02T17:00:00Z", estimate: true };
 let seasonOpen = false;
 const CLASSES = [["barbarian", "야만용사", "Barbarian"], ["rogue", "도적", "Rogue"], ["sorcerer", "원소술사", "Sorcerer"], ["necromancer", "강령술사", "Necromancer"],
   ["druid", "드루이드", "Druid"], ["spiritborn", "혼령사", "Spiritborn"], ["paladin", "성기사", "Paladin"], ["warlock", "악마술사", "Warlock"]];
 
 // When opened outside the app (e.g. a browser preview), use sample state
 const bridge = window.Android || null;
-function loadState() {
+function loadState0() {
   if (bridge) return JSON.parse(bridge.getState());
   return {
     version: "미리보기", notif: true, exact: true, quiet: { on: true, start: 0, end: 480 }, phoneVol: 20,
@@ -847,6 +917,13 @@ function loadState() {
     ]
   };
 }
+const EN_MODE = (() => { const s0 = loadState0(), q = /[?&]lang=(\w+)/.exec(location.search); const l = s0.lang || (q && q[1]) || (bridge ? "ko" : (/^en/i.test(navigator.language) ? "en" : "ko")); return l === "en"; })();
+document.documentElement.classList.toggle("lang-en", EN_MODE);
+function loadState() {
+  const s = loadState0();
+  if (EN_MODE) { s.clan = null; s.clans = null; s.clanEvents = []; s.clanMine = false; if (s.notice && s.notice.open === "clan") s.notice = null; }
+  return s;
+}
 let S = loadState();
 const ev = k => S.events.find(e => e.key === k);
 
@@ -854,7 +931,7 @@ const nextStart = (e, t) => e.anchor + (Math.floor((t - e.anchor) / e.period) + 
 const lastStart = (e, t) => nextStart(e, t) - e.period;
 const isLive = (e, t) => t < lastStart(e, t) + e.duration;
 const pad = n => String(n).padStart(2, "0");
-const hm = t => { const d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const hm = t => { const d = new Date(t); if (EN_MODE) { const h = d.getHours(); return (h % 12 || 12) + ":" + pad(d.getMinutes()) + (h < 12 ? " AM" : " PM"); } return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
 const EN = { boss: "World Boss", tide: "Helltide", legion: "Legion" };
 const enOf = n => ko(n) !== n ? ` <span class="en">${esc(n)}</span>` : "";
 const leadLabel = m => m === 0 ? "시작할 때" : `시작 ${m}분 전`;
@@ -893,7 +970,7 @@ function buildHome() {
       <div class="upcoming" data-r="upcoming"></div>
       <button class="alarm-btn" data-r="alarm"></button>
       <button class="skip-btn" data-r="skip" hidden></button>
-      <button class="fix-link" data-r="fix">시간이 안 맞나요? 직접 맞추기</button>
+      <div class="linkrow"><button class="fix-link" data-r="fix">시간이 안 맞나요? 직접 맞추기</button>${e.key === "boss" ? `<button class="fix-link" data-r="share">📤 다음 보스 공유</button>` : ""}</div>
     </article>`).join("");
 
   $("seg").addEventListener("click", ev2 => {
@@ -917,6 +994,12 @@ function buildHome() {
         e.on = true; bridge && bridge.setOn(e.key, true);
         toast(`${e.name} 알림을 다시 켰어요`); paintSettings();
       } else openSheet(e.key);
+    } else if (ev2.target.closest('[data-r="share"]')) {
+      const nt = nextStart(e, Date.now()), w = bossAt(nt), mins = Math.max(1, Math.round((nt - Date.now()) / MIN));
+      const who = w ? " · " + ko(w.name) + (w.zone ? " · " + ko(w.zone) : "") : "";
+      const link = "https://play.google.com/store/apps/details?id=com.jaewook.d4timer";
+      const msg = EN_MODE ? `Next World Boss ${hm(nt)} (in ${mins} min)${who}\nD4 Boss Timer & Alarm\n${link}` : `다음 월드보스 ${hm(nt)} (${mins}분 후)${who}\n디아4 월드보스 알람\n${link}`;
+      if (bridge && bridge.shareText) bridge.shareText(msg); else toast("앱에서 동작해요");
     } else if (ev2.target.closest('[data-r="fix"]')) {
       openSheet(e.key);
       setTimeout(() => $("cal-lbl").scrollIntoView({ block: "start", behavior: "smooth" }), 250);
@@ -958,8 +1041,14 @@ function paintSeason(t) {
   const el = $("season"), se = S.season || SEASON_DEFAULT;
   const start = Date.parse(se.start), end = se.end ? Date.parse(se.end) : NaN;
   // Past the end with nothing newer yet: hide rather than show stale info
-  el.hidden = !se.no || isNaN(start) || end <= t;
+  const waiting = se.no && !isNaN(start) && end <= t && se.estimate;
+  el.hidden = !se.no || isNaN(start) || (end <= t && !waiting);
   if (el.hidden) return;
+  if (waiting) {
+    const h = `<div class="nm"><b>시즌 ${se.no}</b> · ${se.nameKo ? esc(se.nameKo) : `<span class="en">${esc(se.name || "")}</span>`}</div><div class="dd"><span>시즌 교체 발표 대기 중</span></div><div class="when">예상 종료일이 지났어요 · 블리자드 발표를 기다리고 있어요</div>`;
+    if (el.innerHTML !== h) el.innerHTML = h;
+    return;
+  }
   const days = ["일", "월", "화", "수", "목", "금", "토"];
   const md = ms => { const d = new Date(ms); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`; };
   const known = !isNaN(end), est = known && se.estimate;
@@ -1019,7 +1108,8 @@ const KO = {
   "fractured peaks": "조각난 봉우리", "scosglen": "스코스글렌", "dry steppes": "메마른 평원", "kehjistan": "케지스탄",
   "hawezar": "하웨자르", "nahantu": "나한투", "skovos": "스코보스"
 };
-const ko = s => (s || "").split(/\s*,\s*/).filter(Boolean).map(x => KO[x.toLowerCase().replace(/^the /, "")] || x).join(", ");
+const ko0 = s => (s || "").split(/\s*,\s*/).filter(Boolean).map(x => KO[x.toLowerCase().replace(/^the /, "")] || x).join(", ");
+const ko = s => EN_MODE ? (s || "") : ko0(s);
 function bossAt(t) {
   // A double spawn lists two bosses at the same time; show both
   const all = (S.bossList || []).filter(b => Math.abs(b.t - t) < 5 * MIN && b.name);
@@ -1036,6 +1126,7 @@ function paintSync() {
   // Only a small light tells success from failure; the wording stays the same either way
   const dot = y.running || !y.time ? "" : `<i class="lamp ${y.ok ? "on" : "off"}"></i>`;
   $("sync-st").innerHTML = dot + (y.running ? "확인하는 중…" : y.time ? "마지막 확인 · " + relativePast(Date.now() - y.time) : "");
+  { const el = $("sch-checked"); if (el) { const d = new Date(); el.textContent = y.time ? `${d.getMonth() + 1}월 ${d.getDate()}일 기준 · 마지막 확인 ${relativePast(Date.now() - y.time)}` : `${d.getMonth() + 1}월 ${d.getDate()}일 기준 · 앱이 직접 계산`; } }
   $("sync-msg").textContent = "보스 이름·지역은 helltides.com에서 받아와요. 시간은 앱이 직접 계산해서 인터넷이 없어도 맞아요.";
 }
 function relativePast(ms) {
@@ -1065,16 +1156,23 @@ const parseMin = v => { const [h, m] = (v || "0:0").split(":").map(Number); retu
 function inQuiet(t, e) {
   const q = S.quiet; if (!q || !q.on || q.start === q.end || (e && e.quiet === false)) return false;
   const d = new Date(t), m = d.getHours() * 60 + d.getMinutes();
-  return q.start < q.end ? m >= q.start && m < q.end : m >= q.start || m < q.end;
+  const inWin = q.start < q.end ? m >= q.start && m < q.end : m >= q.start || m < q.end;
+  if (!inWin) return false;
+  let dow = d.getDay(); // 일 = 0
+  if (q.start > q.end && m < q.end) dow = (dow + 6) % 7; // 자정 이후 부분은 시작한 날에 속해요
+  return !!((q.days ?? 127) & (1 << ((dow + 6) % 7)));
 }
 function paintQuiet() {
   const q = S.quiet || { on: false, start: 0, end: 480 };
   $("q-on").setAttribute("aria-checked", q.on);
   $("only-open").setAttribute("aria-checked", !!S.onlyOpen);
   $("follow-dnd").setAttribute("aria-checked", !!S.followDnd);
+  $("ramp-up").setAttribute("aria-checked", S.rampUp !== false);
   $("season-remind").setAttribute("aria-checked", S.seasonRemind !== false);
   $("q-start").value = fmtMin(q.start); $("q-end").value = fmtMin(q.end);
   $("q-start").disabled = $("q-end").disabled = !q.on;
+  const dm = S.quiet.days ?? 127, DN = EN_MODE ? ["M", "T", "W", "T", "F", "S", "S"] : ["월", "화", "수", "목", "금", "토", "일"];
+  $("q-days").innerHTML = DN.map((n, i) => `<button data-d="${i}" aria-pressed="${!!(dm & (1 << i))}"${q.on ? "" : " disabled"}>${n}</button>`).join("");
   $("q-evs").innerHTML = S.events.map(e => `<button data-k="${e.key}" aria-pressed="${e.quiet !== false}"${q.on ? "" : " disabled"}>${e.quiet !== false ? "✓ " : ""}${e.name}</button>`).join("");
   const b = $("quiet-banner");
   // 폰 방해금지를 따르는 중이고 지금 켜져 있으면 그 안내가 먼저
@@ -1084,14 +1182,14 @@ function paintQuiet() {
     : `${MOON}<span class="qb-t">방해금지 <b>${fmtMin(q.start)} ~ ${fmtMin(q.end)}</b> · 알림이 울리지 않아요</span>`;
   // 항상 한 줄: 넘치면 글자를 조금 줄임
   requestAnimationFrame(fitQuiet);
-  paintVol(); paintPopup();
+  paintVol(); paintPopup(); paintExtras();
 }
 const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></svg>';
 function paintVol() {
   // 폰 알람 음량이 낮은데 켜진 이벤트 중 음량을 따로 정하지 않은 게 있으면 홈에 한 줄 안내
   const phone = S.phoneVol ?? 100, need = S.events.find(e => e.on && !(e.vol >= 0));
   const b = $("vol-banner");
-  b.hidden = !need || phone >= 30;
+  b.hidden = !need || phone >= 30 || diagDismissed();
   b.innerHTML = `${SPEAKER}<span class="qb-t">폰 알람 음량이 낮아요 <b>${phone}%</b> · 눌러서 조정</span>`;
   b.onclick = () => need && openSheet(need.key);
 }
@@ -1101,7 +1199,7 @@ function paintPopup() {
   const b = $("popup-banner");
   const exactOff = S.notif && S.exact === false;
   const what = exactOff ? "정확한 시간 알람" : S.popupOff ? "알람 팝업" : S.lockOff ? "잠금화면 알람" : "";
-  b.hidden = !what || !S.notif;
+  b.hidden = !what || !S.notif || diagDismissed();
   b.innerHTML = `${BELL_OFF}<span class="qb-t"><b>${what}</b>이 꺼져 있어요 · 눌러서 켜기</span>`;
   b.onclick = () => bridge && (exactOff ? bridge.openExactSettings() : bridge.openPopupSettings && bridge.openPopupSettings());
   requestAnimationFrame(() => fitLine(b));
@@ -1136,6 +1234,7 @@ function fitQuiet() {
 function saveQuiet() {
   const q = S.quiet;
   bridge && bridge.setQuiet(q.on, q.start, q.end);
+  bridge && bridge.setQuietDays && bridge.setQuietDays(q.days ?? 127);
   paintQuiet();
 }
 $("follow-dnd").onclick = () => {
@@ -1144,11 +1243,85 @@ $("follow-dnd").onclick = () => {
   paintQuiet();
   toast(S.followDnd ? "폰이 방해금지일 때 알림이 울리지 않아요" : "폰 방해금지와 상관없이 울려요");
 };
+const paintLang = () => { const cur = S.langPref || "auto"; for (const b of $("lang-sw").children) b.setAttribute("aria-pressed", b.dataset.l === cur); };
+$("lang-sw").onclick = e2 => {
+  const b = e2.target.closest("button"); if (!b) return;
+  if (!bridge || !bridge.setLang) { location.search = "?lang=" + (b.dataset.l === "en" ? "en" : "ko"); return; }
+  bridge.setLang(b.dataset.l); location.reload();
+};
+paintLang();
+$("ramp-up").onclick = () => {
+  S.rampUp = S.rampUp === false;
+  bridge && bridge.setRampUp && bridge.setRampUp(S.rampUp);
+  paintQuiet();
+};
+const DIAG_FIX = { 0: "openNotifSettings", 1: "openExactSettings", 2: "openPopupSettings", 4: "__vol" };
+// 고칠 수 있는(✗) 항목 번호들. 이 묶음이 바뀌면 [고치지 않기]로 숨긴 홈 줄이 다시 나타나요.
+function diagBadIdx() {
+  if (!(bridge && bridge.diagnostics)) return [];
+  const o = []; diagLines().forEach((l, i) => { if (l.startsWith("✗") && DIAG_FIX[i]) o.push(i); }); return o;
+}
+function diagSig() { return diagBadIdx().join(","); }
+function diagDismissed() {
+  const g = diagSig(); if (!g) return false;
+  try { return localStorage.getItem("diagHide") === g; } catch (e) { return false; }
+}
+function diagLines() { try { return JSON.parse(bridge.diagnostics()); } catch (_) { return []; } }
+function paintDiagStatus() {
+  const el = $("diag-sub"); if (!el) return;
+  if (!(bridge && bridge.diagnostics)) return;
+  const bad = diagBadIdx().length;
+  el.textContent = bad ? TT(`✗ ${bad}곳 확인이 필요해요`, `✗ ${bad} to check`) : TT("✓ 모두 정상이에요", "✓ All good");
+  el.style.color = bad ? "#ff8a80" : "#8fd19e";
+}
+$("diag-btn").onclick = () => {
+  if (!(bridge && bridge.diagnostics)) { toast("앱에서 동작해요"); return; }
+  const rows = diagLines().map((l, i) => {
+    const bad = l.startsWith("✗"), ok = l.startsWith("✓");
+    const text = l.replace(/^[✓✗•]\s*/, "");
+    const c = text.indexOf(": ");
+    const t = c > 0 && i < 6 ? text.slice(0, c) : text, d = c > 0 && i < 6 ? text.slice(c + 2) : "";
+    return { i: bad ? "⚠️" : ok ? "✅" : "ℹ️", t, d, fix: bad && DIAG_FIX[i] };
+  });
+  if (diagBadIdx().length) rows.push({ i: "🙈", t: TT("고치지 않을래요", "I'll leave it as is"), d: TT("홈 화면의 점검 줄을 숨겨요. 문제가 바뀌면 다시 알려드려요.", "Hides the check line on Home. It comes back if the problems change."), fix: "__hide", btn: TT("이 안내 숨기기", "Hide this notice") });
+  openUp("news", TT("알람 진단", "Alarm check"), TT("꺼진 항목은 [고치기]로 바로 이동해요.", "Tap [Fix] on anything that is off."), rows);
+};
+$("hist-btn").onclick = openHistory;
+$("upd-btn").onclick = () => { if (bridge && bridge.checkUpdate) bridge.checkUpdate(); else toast(TT("업데이트를 확인할 수 없어요", "Can't check for updates")); };
+$("news-btn").onclick = () => openNewsNow();
+
+$("test-alarm").onclick = () => {
+  if (bridge && bridge.testAlarm) { bridge.testAlarm(); toast("월드보스 알람을 울려요. 잠금 화면에서도 확인해 보세요"); } else toast("앱에서 동작해요");
+};
+const CL_TIMES = [[20 * 60, "20:00"], [21 * 60, "21:00"], [22 * 60, "22:00"], [23 * 60, "23:00"]];
+function paintExtras() {
+  $("mute-today").setAttribute("aria-checked", !!S.muted);
+  $("cl-remind").setAttribute("aria-checked", !!S.clRemind);
+  const cm = S.clRemindMin ?? 21 * 60;
+  $("cl-times").innerHTML = CL_TIMES.map(([m, l]) => `<button data-m="${m}" aria-pressed="${cm === m}"${S.clRemind ? "" : " disabled"}>${l}</button>`).join("");
+  const mb = $("mute-banner");
+  mb.hidden = !S.muted;
+  mb.innerHTML = `${BELL_OFF}<span class="qb-t"><b>${TT("오늘 알람 꺼둠", "Alerts muted today")}</b> · ${TT("내일 새벽 6시에 다시 켜져요 · 눌러서 켜기", "back on at 6 AM · tap to unmute")}</span>`;
+  mb.onclick = () => { S.muted = false; bridge && bridge.muteToday && bridge.muteToday(false); paintExtras(); };
+  requestAnimationFrame(() => fitLine(mb));
+  // 알람 점검 한 줄: 꺼진 항목이 있을 때만
+  const db = $("diag-banner");
+  // 위의 음량/팝업 줄이 이미 보이면 같은 문제를 또 세지 않음. 숨기기를 눌렀으면 줄 없음
+  const cov = i => (i === 4 && !$("vol-banner").hidden) || ((i === 1 || i === 2) && !$("popup-banner").hidden);
+  const bad = diagDismissed() ? 0 : diagBadIdx().filter(i => !cov(i)).length;
+  db.hidden = !bad;
+  db.innerHTML = `${BELL_OFF}<span class="qb-t"><b>${TT(`알람 점검 필요 ${bad}곳`, `${bad} alarm setting(s) to check`)}</b> · ${TT("눌러서 보기", "tap to see")}</span>`;
+  db.onclick = () => $("diag-btn").onclick();
+  requestAnimationFrame(() => fitLine(db));
+}
+$("mute-today").onclick = () => { S.muted = !S.muted; bridge && bridge.muteToday && bridge.muteToday(S.muted); paintExtras(); toast(S.muted ? TT("내일 새벽 6시까지 알람이 울리지 않아요", "No alerts until 6 AM tomorrow") : TT("알람을 다시 켰어요", "Alerts are back on")); };
+$("cl-remind").onclick = () => { S.clRemind = !S.clRemind; bridge && bridge.setChecklistRemind && bridge.setChecklistRemind(S.clRemind, S.clRemindMin ?? 21 * 60); paintExtras(); };
+$("cl-times").addEventListener("click", e2 => { const b = e2.target.closest("button"); if (!b || b.disabled) return; S.clRemindMin = +b.dataset.m; bridge && bridge.setChecklistRemind && bridge.setChecklistRemind(true, S.clRemindMin); paintExtras(); });
 $("season-remind").onclick = () => {
   S.seasonRemind = S.seasonRemind === false;
   bridge && bridge.setSeasonRemind && bridge.setSeasonRemind(S.seasonRemind);
   $("season-remind").setAttribute("aria-checked", S.seasonRemind);
-  toast(S.seasonRemind ? "시즌이 끝나기 7일 전과 하루 전에 알려줘요" : "시즌 종료 알림을 껐어요");
+  toast(S.seasonRemind ? "시즌이 끝나기 3일 전과 하루 전에 알려줘요" : "시즌 종료 알림을 껐어요");
 };
 // 설정 백업: 공유창으로 내 카톡 등에 보내 두고, 새 폰에서 그 글을 복사한 뒤 [복사한 백업 복원]
 $("bk-save").onclick = () => { if (bridge && bridge.backupSettings) bridge.backupSettings(); else toast("앱에서 동작해요"); };
@@ -1176,6 +1349,12 @@ $("q-evs").addEventListener("click", e2 => {
   bridge && bridge.setQuietFor(e.key, e.quiet);
   paintQuiet(); paintSettings();
   toast(e.quiet ? `${e.name}: 방해금지 시간엔 안 울려요` : `${e.name}: 방해금지 시간에도 울려요`);
+});
+$("q-days").addEventListener("click", e2 => {
+  const b = e2.target.closest("button"); if (!b || b.disabled) return;
+  const next = (S.quiet.days ?? 127) ^ (1 << +b.dataset.d);
+  if (!(next & 127)) { toast(TT("요일을 하나 이상 골라 주세요", "Pick at least one day")); return; }
+  S.quiet.days = next; saveQuiet();
 });
 $("q-start").onchange = () => { S.quiet.start = parseMin($("q-start").value); saveQuiet(); };
 $("q-end").onchange = () => { S.quiet.end = parseMin($("q-end").value); saveQuiet(); };
@@ -1231,6 +1410,7 @@ function buildBuilds() {
   });
 }
 function paintInfo() {
+  paintDiagStatus();
   $("st-ver").textContent = S.version;
   $("st-notif").textContent = S.notif ? "켜짐" : "꺼짐";
   $("st-notif").className = "v " + (S.notif ? "ok" : "bad");
@@ -1255,7 +1435,12 @@ function openSheet(k) {
 function paintSheet() {
   if (!sheetKey) return;
   const e = ev(sheetKey);
+  const eqL = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  $("sh-presets").innerHTML = PRESETS.map(([ls, ko, en], i) => `<button data-p="${i}" aria-pressed="${eqL([...e.leads].sort((a, b) => b - a), ls)}">${TT(ko, en)}</button>`).join("");
   $("sh-leads").innerHTML = LEADS.map(m => `<button data-m="${m}" aria-pressed="${e.leads.includes(m)}">${leadLabel(m)}</button>`).join("");
+  $("sh-bosses-wrap").hidden = sheetKey !== "boss";
+  const muted = S.mutedBosses || [];
+  $("sh-bosses").innerHTML = BOSS_NAMES.map(([k, n]) => `<button data-b="${k}" aria-pressed="${!muted.includes(k)}">${n}</button>`).join("");
   $("sh-sound-name").textContent = e.sound;
   for (const b of $("sh-repeat").children) b.setAttribute("aria-pressed", (b.dataset.r === "1") === !!e.repeat);
   const vOn = e.vol >= 0;
@@ -1274,7 +1459,7 @@ function paintSheet() {
     refresh(); toast("기본 일정으로 되돌렸어요");
   };
 }
-function refresh() { if (bridge) S = loadState(); paintSettings(); paintSheet(); paintInfo(); paintQuiet(); paintSync(); paintFeedback(); paintClan(); if (page === "schedule") renderSchedule(Date.now()); }
+function refresh() { if (bridge) S = loadState(); try { paintChecklist(); } catch (e) {} paintSettings(); paintSheet(); paintInfo(); paintQuiet(); paintSync(); paintFeedback(); paintClan(); if (page === "schedule") renderSchedule(Date.now()); }
 function closeSheet() { $("sheet-wrap").classList.remove("open"); sheetKey = null; }
 $("scrim").onclick = closeSheet;
 $("sh-leads").addEventListener("click", e2 => {
@@ -1291,6 +1476,25 @@ $("sh-leads").addEventListener("click", e2 => {
   bridge && bridge.setLeads(e.key, e.leads.join(","));
   paintSheet(); paintSettings();
   toast(`${e.name}: ${leadsLabel(e.leads)} 알려드려요`);
+});
+$("sh-presets").addEventListener("click", e2 => {
+  const b = e2.target.closest("button"); if (!b) return;
+  const e = ev(sheetKey), [ls, ko, en] = PRESETS[+b.dataset.p];
+  e.leads = [...ls];
+  if (!e.on) { e.on = true; bridge && bridge.setOn(e.key, true); }
+  bridge && bridge.setLeads(e.key, e.leads.join(","));
+  paintSheet(); paintSettings();
+  toast(`${e.name}: ${leadsLabel(e.leads)} 알려드려요`);
+});
+$("sh-bosses").addEventListener("click", e2 => {
+  const b = e2.target.closest("button"); if (!b) return;
+  const k = b.dataset.b, muted = new Set(S.mutedBosses || []);
+  if (muted.has(k)) muted.delete(k);
+  else { if (muted.size >= BOSS_NAMES.length - 1) { toast("보스는 하나 이상 켜져 있어야 해요"); return; } muted.add(k); }
+  S.mutedBosses = [...muted];
+  bridge && bridge.setMutedBosses && bridge.setMutedBosses(S.mutedBosses.join(","));
+  paintSheet();
+  toast(muted.size ? "보스 이름이 확인된 일정에만 적용돼요" : "모든 보스를 알려드려요");
 });
 $("sh-sound").onclick = () => { if (bridge) bridge.pickSound(sheetKey); else toast("앱에서 벨소리 목록이 열려요"); };
 $("sh-repeat").addEventListener("click", e2 => {
@@ -1384,12 +1588,23 @@ function clanJoinText(c) {
 }
 function clanButtons(c) {
   let html = "";
-  if (c.chat) html += `<button data-join="${esc(c.chat)}">오픈채팅</button>`;
-  if (c.discord) html += `<button data-join="${esc(c.discord)}">디스코드</button>`;
+  if (c.chat) html += `<button data-join="${esc(c.chat)}" data-cid="${esc(c.id)}">오픈채팅</button>`;
+  if (c.discord) html += `<button data-join="${esc(c.discord)}" data-cid="${esc(c.id)}">디스코드</button>`;
   html += `<button class="ghost" data-share="${esc(c.id)}">PC로 보내기</button>`;
   return `<div class="clan-btns">${html}</div>`;
 }
 
+// 익명 노출·클릭 집계: 클랜 번호와 횟수만 모아 가끔 서버로 보내요. 같은 클랜은 30분에 한 번만 노출로 세요
+const impAt = {};
+function clanStat(id, kind) {
+  try { if (id && bridge && bridge.clanStat) bridge.clanStat(String(id), kind); } catch (e) {}
+}
+function countImp(id) {
+  if (!id || document.hidden) return;
+  const now = Date.now();
+  if (impAt[id] && now - impAt[id] < 30 * 60 * 1000) return;
+  impAt[id] = now; clanStat(id, "i");
+}
 function paintClan() {
   // 홈 한 줄: 이번에 보여줄 클랜 하나만
   const c = S.clan;
@@ -1397,6 +1612,7 @@ function paintClan() {
   const line = $("clan-line");
   // 홈에는 홍보 중인 클랜 한 줄만 (없으면 아무것도 안 떠요). 나머지는 클랜 탭에 모여요
   line.hidden = !c || card0;
+  if (c && !line.hidden) countImp(c.id);
   if (c) line.innerHTML = `${SHIELD}<span class="cl-t"><b>${esc(c.name)}</b>${c.line ? " · " + esc(c.line) : ""}</span>${AD}${CHEV}`;
   paintNotice();
   if (page === "clan") paintClanPage();
@@ -1404,6 +1620,7 @@ function paintClan() {
   const card = $("clan-card");
   card.hidden = !(c && S.fromAlarm);
   if (!card.hidden) {
+    countImp(c.id);
     card.innerHTML = `<div class="ch-top">${crest(c.name)}<div class="ch-nm"><span class="ch-n">${esc(c.name)}</span>
       <span class="ch-meta">${c.when ? `<i>⏰ ${esc(c.when)}</i>` : ""}<i>오늘의 추천 클랜</i></span></div>${AD}<button class="cc-x" id="clan-x" aria-label="닫기">✕</button></div>
       ${c.line ? `<div class="ch-l">${esc(c.line)}</div>` : ""}${clanButtons(c)}`;
@@ -1453,11 +1670,12 @@ document.addEventListener("click", e2 => {
   const x = e2.target.closest("#clan-x");
   if (x) { S.fromAlarm = false; bridge && bridge.closeClanCard && bridge.closeClanCard(); paintClan(); return; }
   const j = e2.target.closest("[data-join]");
-  if (j) { const u = j.dataset.join; if (bridge && bridge.openClanLink) bridge.openClanLink(u); else window.open(u); return; }
+  if (j) { const u = j.dataset.join; clanStat(j.dataset.cid, "c"); if (bridge && bridge.openClanLink) bridge.openClanLink(u); else window.open(u); return; }
   const s = e2.target.closest("[data-share]");
   if (s) {
     const c = clanAll().find(x2 => x2.id === s.dataset.share) || S.clan;
     if (!c) return;
+    clanStat(c.id, "c");
     if (bridge && bridge.shareClan) bridge.shareClan(c.name + " 클랜 모집", clanJoinText(c)); else toast("앱에서 동작해요");
   }
 });
@@ -1473,6 +1691,7 @@ function paintClanPage() {
   const el = $("clan-page");
   if (!S.clans) { el.innerHTML = `<p class="note">클랜 목록을 불러오는 중이에요. 인터넷에 연결되면 보여요.</p>`; return; }
   el.innerHTML = clanListHtml(S.clans);
+  (S.clans.featured || []).forEach(c => countImp(c.id));
 }
 function clanListHtml(cfg) {
   const live = cfg.featured || [], queue = cfg.queue || [];
@@ -1483,9 +1702,10 @@ function clanListHtml(cfg) {
     : me.state === "노출" ? `지금 홍보 중이에요${me.ends ? " · " + daysLeft(me.ends) : ""}`
     : me.state === "거절" ? `숨겨졌어요${me.reason ? " · " + me.reason : ""}. 내용을 고쳐서 다시 등록할 수 있어요`
     : me.state === "종료" ? `${days}일 홍보가 끝났어요. 더 하고 싶으면 다시 등록하세요 (무료)` : "";
+  const stat7 = me && (me.state === "노출" || me.state === "종료") && (me.imp7 || me.clk7) ? ` · 최근 7일 노출 ${me.imp7 || 0} · 클릭 ${me.clk7 || 0}` : "";
   const ok = me && (me.state === "예약" || me.state === "대기" || me.state === "노출");
   const mine = me && me.state === "노출" ? live.find(c => c.name === me.name) : null;
-  let html = meText ? `<div class="clan-me ${ok ? "good" : "red"}"><b>내 클랜 · ${esc(me.name || "")}</b>${esc(meText)}${mine
+  let html = meText ? `<div class="clan-me ${ok ? "good" : "red"}"><b>내 클랜 · ${esc(me.name || "")}</b>${esc(meText + stat7)}${mine
     ? `<div class="clan-btns"><button data-share="${esc(mine.id)}">우리 클랜 단톡방에 알리기</button><button class="ghost" data-stopmine="1">내리기</button></div>` : (me && (me.state === "예약" || me.state === "대기")) ? `<div class="clan-btns"><button class="ghost" data-stopmine="1">대기 취소</button></div>` : again
     ? `<div class="clan-btns"><button data-view="apply">다시 등록하기</button></div>` : ""}</div>` : "";
   html += `<p class="clan-intro">마음에 드는 클랜에 바로 들어가고, 클랜장은 우리 클랜을 무료로 알릴 수 있어요.</p>${clanSteps(cfg)}`;
@@ -1614,7 +1834,7 @@ function adminHtml() {
     else if (live) btns = `<button data-adm="extend" data-id="${c.id}">+7일</button><button data-adm="stop" data-id="${c.id}">내리기</button>`;
     else if (c.state === "예약") btns = `<button data-adm="reject" data-id="${c.id}">취소</button>`;
     else if (c.state === "거절") btns = `<button data-adm="restore" data-id="${c.id}">되살리기</button>`;
-    return `<div class="adm-row"><span class="ar-n">${esc(c.name)}<i>${esc(c.line || "")}${c.contact ? " · " + esc(c.contact) : ""}${c.reports ? ` · 신고 ${c.reports}` : ""}${live && c.ends ? " · " + daysLeft(c.ends) : ""}</i></span>
+    return `<div class="adm-row"><span class="ar-n">${esc(c.name)}<i>${esc(c.line || "")}${c.contact ? " · " + esc(c.contact) : ""}${c.imp7 || c.clk7 ? ` · 7일 노출 ${c.imp7 || 0}·클릭 ${c.clk7 || 0}` : ""}${c.views ? ` · 누적 노출 ${c.views}` : ""}${c.reports ? ` · 신고 ${c.reports}` : ""}${live && c.ends ? " · " + daysLeft(c.ends) : ""}</i></span>
       <span class="adm-st${live ? " live" : ""}">${esc(c.state)}</span>${btns}</div>${c.state === "대기" ? admDetail(c) : ""}`;
   }).join("") || `<p class="note">아직 신청이 없어요.</p>`;
   html += `${clanMsg ? `<p class="clan-ok${clanMsg.bad ? " clan-bad" : ""}">${esc(clanMsg.text || clanMsg)}</p>` : ""}
@@ -1737,10 +1957,11 @@ $("st-ver").closest(".info-row").onclick = () => {
 };
 
 /* ---------- navigation ---------- */
-const PAGES = ["home", "schedule", "builds", "clan", "info", "feedback"];
+const PAGES = ["home", "schedule", "builds", "clan", "feedback", "info"];
 let page = "home";
 function go(p) {
   page = p;
+  bridge && bridge.setPage && bridge.setPage(p);
   for (const x of PAGES) $("p-" + x).hidden = x !== p;
   for (const b of $("nav").children) {
     if (b.dataset.go === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -1814,12 +2035,108 @@ window.handleBack = () => {
   $("hud-copy").onclick = () => { if (bridge && bridge.copyPcHud) { bridge.copyPcHud(); toast("주소를 복사했어요"); } else toast("앱에서 동작해요"); };
 })();
 
+
+/* ---------- checklist (3.8): daily/weekly, offline, resets at 06:00 (weekly: Monday 06:00) ---------- */
+const CL_DEF = [
+  ["d", "월드보스·지옥물결 참여", "World Boss / Helltide"], ["d", "군단 이벤트", "Legion event"],
+  ["d", "악몽 던전 1회", "One Nightmare Dungeon"], ["d", "일일 의뢰", "Daily quests"],
+  ["w", "주간 보스 처치", "Weekly boss kill"], ["w", "주간 퀘스트·상자", "Weekly quest & chest"],
+  ["w", "시즌 이벤트 보상", "Season event rewards"],
+];
+const clLoad = () => { try { const v = JSON.parse(localStorage.getItem("cl8") || "null"); if (v && v.items) return v; } catch (e) {} return { items: CL_DEF.map((x, i) => ({ id: "s" + i, t: x[0], ko: x[1], en: x[2], at: 0 })), open: false }; };
+let CL = clLoad(), clEdit = false;
+const clSave = () => { try { localStorage.setItem("cl8", JSON.stringify(CL)); } catch (e) {} };
+function clBoundary(t, now) {
+  const d = new Date(now); d.setHours(6, 0, 0, 0);
+  if (d.getTime() > now) d.setDate(d.getDate() - 1);
+  if (t === "w") { while (d.getDay() !== 1) d.setDate(d.getDate() - 1); }
+  return d.getTime();
+}
+const clDone = (it, now) => it.at >= clBoundary(it.t, now);
+function paintChecklist() {
+  const now = Date.now(), its = CL.items;
+  const nd = its.filter(i => clDone(i, now)).length;
+  $("cl-cnt").textContent = `${nd}/${its.length}` + (CL.open ? " ▲" : " ▼");
+  const b = $("cl-b"); b.hidden = !CL.open;
+  if (!CL.open) return;
+  const nm = i => esc(EN_MODE && i.en ? i.en : i.ko);
+  const sec = (t, ko, en) => {
+    const l = its.filter(i => i.t === t);
+    return `<div class="cl-sec">${EN_MODE ? en : ko}</div>` + l.map(i => `<div class="cl-row${clDone(i, now) ? " done" : ""}" data-id="${i.id}"><span class="bx">${clDone(i, now) ? "✓" : ""}</span><span class="tx">${nm(i)}</span>${clEdit ? '<span class="rm" data-rm="' + i.id + '">✕</span>' : ""}</div>`).join("");
+  };
+  b.innerHTML = sec("d", "매일 · 오전 6시에 초기화", "Daily · resets 6:00") + sec("w", "매주 · 월요일 오전 6시에 초기화", "Weekly · resets Mon 6:00")
+    + (clEdit ? `<div class="cl-add"><input id="cl-in" maxlength="30" placeholder="${EN_MODE ? "New item" : "새 항목"}"><button data-add="d">${EN_MODE ? "Daily" : "매일"}</button><button data-add="w">${EN_MODE ? "Weekly" : "매주"}</button></div>` : "")
+    + `<div class="cl-foot"><span>${EN_MODE ? "Stays on this phone" : "이 폰에만 저장돼요"}</span><button class="cl-ed" data-ed="1">${clEdit ? (EN_MODE ? "Done" : "완료") : (EN_MODE ? "Edit" : "편집")}</button></div>`;
+}
+$("cl-h").onclick = () => { CL.open = !CL.open; clSave(); paintChecklist(); };
+$("cl-b").onclick = e => {
+  const rm = e.target.closest("[data-rm]"), add = e.target.closest("[data-add]"), ed = e.target.closest("[data-ed]"), row = e.target.closest(".cl-row");
+  if (rm) { CL.items = CL.items.filter(i => i.id !== rm.dataset.rm); }
+  else if (add) { const v = ($("cl-in").value || "").trim(); if (!v) return; CL.items.push({ id: "c" + Date.now(), t: add.dataset.add, ko: v, en: v, at: 0 }); }
+  else if (ed) { clEdit = !clEdit; }
+  else if (row && !clEdit) { const it = CL.items.find(i => i.id === row.dataset.id), n = Date.now(); it.at = clDone(it, n) ? 0 : n; }
+  else return;
+  clSave(); paintChecklist();
+};
+setInterval(() => { if (CL.open && !clEdit) paintChecklist(); }, 60000);
+paintChecklist();
+
 /* ---------- update offer / what's new ---------- */
 // Shown once after updating to this version (bundled, works offline). Add the new version's lines each release.
+const WHATS_NEW_EN = {
+  "3.12": [{ i: "⬇️", t: "Update without leaving the app", d: "When a new version is out, a sheet asks [Update?]. Nothing downloads until you tap [Update]; keep using the app while it downloads, then tap [Restart].", tag: "new" },
+    { i: "🔎", t: "Check for updates", d: "Info › [Check for updates] looks for a new version. It says \"You're on the latest version\" when there is none.", tag: "new", go: "info" },
+    { i: "📰", t: "What's new button", d: "Info › [What's new] shows what changed in this version any time.", tag: "new", go: "info" },
+    { i: "🎉", t: "Update complete sheet", d: "After updating, the first launch shows what changed, tagged New / Improved / Fixed. Not shown on a fresh install.", tag: "imp" }],
+  "3.11": ["The alarm check line on Home now counts only things you can fix, not alarms you turned off yourself. Alarm volume now has a Fix button.",
+    "New: tap [Hide this notice] at the bottom of Alarm check to hide the Home line. It returns if the problems change."],
+  "3.10": [{ i: "🎉", t: "No more ads", d: "The bottom banner is gone. Just your alarms and timers.", n: true },
+    { i: "🧭", t: "A friendlier update screen", d: "Changes now come with icons and plain-language notes. Features you can try right away have a [Try it] button.", n: true },
+    { i: "🔔", t: "Fix alarm problems in one tap", d: "In Info › Alarm check, tap [Fix] next to anything that is off to jump to that setting.", n: true, go: "info" },
+    { i: "🕘", t: "Past updates", d: "Info › Past updates shows what changed in earlier versions.", n: true },
+    { i: "⏱️", t: "Pick alert timings in one tap", d: "In the alert settings, choose a combo like [10 & 1 min before] at once.", n: true },
+    { i: "🔕", t: "Mute alerts for today", d: "Use the Info switch or the widget's [Mute today] to rest alarms until 6 AM tomorrow.", n: true, go: "info" },
+    { i: "🌙", t: "Quiet hours by weekday", d: "Choose which days quiet hours apply to, e.g. only on workdays.", n: true, go: "info" },
+    { i: "📝", t: "Checklist reminder", d: "Optionally get a nudge each evening to check your checklist. Off by default.", n: true },
+    { i: "⚠️", t: "Alarm check line", d: "If a setting could stop your alarms, Home shows one line. Tap to fix it.", n: true }],
+  "3.8": [{ i: "✅", t: "Daily / weekly checklist", d: "Tick off today's to-dos at the top of the Guides tab. It resets by itself and works offline.", go: "builds" },
+    { i: "🍂", t: "Season changeover notice", d: "When the estimated season end passes, the card says it is waiting for the announcement." }],
+  "3.6": ["Pick which world bosses ring in the World Boss alert settings.",
+    "New 20, 30 and 60 min alerts; the season-end reminder is now 3 days and 1 day before.",
+    "Season info switches automatically when the next season starts. English tabs are evenly spaced."],
+  "3.5": ["English is here. The app follows your phone language, or pick Auto / 한국어 / English in the Info tab.",
+    "Alarms start quiet and rise gradually (can be turned off in Info). The 1-minute snooze button is gone.",
+    "New: Alarm check and Test alarm in the Info tab, and a Share next boss link on the World Boss card."]
+};
 const WHATS_NEW = {
+  "3.12": [{ i: "⬇️", t: "앱을 켠 채로 업데이트", d: "새 버전이 나오면 [업데이트하시겠어요?] 창이 떠요. [업데이트]를 누르기 전에는 아무것도 받지 않아요. 받는 동안 앱을 그대로 쓰고, 끝나면 [다시 시작]을 눌러요.", tag: "new" },
+    { i: "🔎", t: "업데이트 확인", d: "정보 탭 [업데이트 확인]으로 새 버전이 있는지 바로 확인해요. 없으면 [최신 버전입니다]라고 알려줘요.", tag: "new", go: "info" },
+    { i: "📰", t: "새 소식 보기", d: "정보 탭 [새 소식 보기]로 지금 버전에서 달라진 점을 언제든 다시 봐요.", tag: "new", go: "info" },
+    { i: "🎉", t: "업데이트가 완료됐어요", d: "업데이트 후 처음 열면 달라진 점을 [새로워요] [좋아졌어요] [고쳤어요] 표시와 함께 보여줘요. 새로 설치했을 때는 보이지 않아요.", tag: "imp" }],
+  "3.11": [{ i: "🧹", t: "알람 점검 줄 정리", d: "고칠 수 있는 항목만 세고, 직접 꺼둔 알람은 세지 않아요. 알람 볼륨에도 [고치기]가 생겼어요.", n: true },
+    { i: "🙈", t: "고치지 않기", d: "[알람 진단] 맨 아래 [이 안내 숨기기]를 누르면 홈의 점검 줄이 사라져요. 문제가 바뀌면 다시 알려드려요.", n: true }],
+  "3.10": [{ i: "🎉", t: "이제 광고 없이 써요", d: "하단 광고를 모두 없앴어요. 알람과 타이머만 깔끔하게 보여요.", n: true },
+    { i: "🧭", t: "새로워진 업데이트 안내", d: "바뀐 점을 아이콘과 쉬운 설명으로 보여드려요. 바로 써볼 수 있는 기능에는 [지금 해보기]가 붙어요.", n: true },
+    { i: "🔔", t: "알람 문제, 바로 고치기", d: "정보 탭 [알람 진단]에서 꺼진 항목 옆 [고치기]를 누르면 해당 설정으로 바로 이동해요.", n: true, go: "info" },
+    { i: "🕘", t: "지난 업데이트 보기", d: "정보 탭 [지난 업데이트]에서 예전 버전의 바뀐 점을 다시 볼 수 있어요.", n: true },
+    { i: "⏱️", t: "알림 시간 한 번에 고르기", d: "알림 설정 창에서 [10분·1분 전] 같은 조합을 한 번에 고를 수 있어요.", n: true },
+    { i: "🔕", t: "오늘 하루 알람 끄기", d: "정보 탭 스위치나 위젯의 [오늘 끄기]로 내일 새벽 6시까지 알람을 쉬어요.", n: true, go: "info" },
+    { i: "🌙", t: "요일별 방해금지", d: "방해금지 시간을 적용할 요일을 고를 수 있어요. 평일 근무 시간만 조용히 할 수도 있어요.", n: true, go: "info" },
+    { i: "📝", t: "체크리스트 알림", d: "원하면 매일 저녁 정한 시간에 체크리스트를 확인하라고 알려줘요. 기본은 꺼져 있어요.", n: true },
+    { i: "⚠️", t: "알람 점검 한 줄", d: "알람이 꺼질 만한 설정이 있으면 홈에 한 줄로 알려줘요. 눌러서 바로 고칠 수 있어요.", n: true }],
+  "3.8": [{ i: "✅", t: "매일·주간 체크리스트", d: "가이드 탭 맨 위에서 오늘 할 일을 체크해요. 알아서 초기화되고 인터넷 없이도 돼요.", go: "builds" },
+    { i: "🍂", t: "시즌 교체 안내", d: "예상 시즌 종료일이 지나면 [시즌 교체 발표 대기 중]이라고 보여줘요." }],
+  "3.6": ["월드보스 알림 설정에서 알람 받을 보스를 고를 수 있어요.",
+    "알림 시점에 20분·30분·60분 전이 추가됐고, 시즌 종료 알림은 3일·1일 전이에요.",
+    "다음 시즌이 시작되면 시즌 정보가 자동으로 바뀌어요. 영어 하단 탭도 고르게 정리했어요."],
+  "3.5": ["영어를 지원해요. 폰 언어에 맞춰 바뀌고, 정보 탭에서 자동/한국어/English를 고를 수 있어요.",
+    "알람 소리가 작게 시작해 서서히 커져요(정보 탭에서 끌 수 있어요). [1분 후 다시] 버튼은 없어졌어요.",
+    "정보 탭에 [알람 진단]과 [알림 테스트]가 생기고, 월드보스 카드에서 다음 보스 시간을 공유할 수 있어요.",
+    "클랜 홍보가 시작되면 알림으로 알려드리고, 클랜장은 노출·클릭 수를 볼 수 있어요."],
   "3.4": ["알람 버튼이 [끄기](지금 울리는 것만) [이번 회만](이번 회 남은 알림 모두) [알람 해제](이 알림 자체를 끔)로 정리됐어요.",
     "[알람 해제]는 한 번 더 물어보고, 해제하면 [다시 켜기] 알림이 남아요. 3일 동안 꺼져 있으면 한 번 알려드려요.",
-    "홈에서 꺼진 알림 줄을 누르면 바로 다시 켜져요."],
+    "홈에서 꺼진 알림 줄을 누르면 바로 다시 켜져요.",
+    "아래 탭 순서가 알림·일정·공략·클랜·의견·정보로 바뀌었어요."],
   "2.3": ["업데이트 안내 창이 새로워졌어요. 새 버전이 나오면 바뀐 점을 바로 보여드려요."],
   "2.4": ["정보 탭에 '폰 방해금지 모드 따르기'가 생겼어요. 켜 두면 폰이 방해금지일 때 알림이 울리지 않아요."],
   "2.5": ["클랜 모집이 생겼어요. 홈의 클랜 줄을 누르면 같이 보스 잡을 클랜을 찾을 수 있어요.",
@@ -1831,7 +2148,7 @@ const WHATS_NEW = {
   "3.1": ["홈의 PC 프로그램 안내는 [줄이기]로 작게 접을 수 있고, 칩을 누르면 다시 펼쳐져요.",
     "클랜 홍보가 완전 무료가 됐어요. 승인 없이 등록하면 바로 15일 동안 노출돼요.",
     "15일이 지나면 저절로 내려가고, 클랜 탭에서 다시 등록할 수 있어요.",
-    "정보 탭에 [시즌 종료 알림](끝나기 7일·1일 전)과 [설정 백업·복원](폰 바꿀 때)이 생겼어요."],
+    "정보 탭에 [시즌 종료 알림](끝나기 3일·1일 전)과 [설정 백업·복원](폰 바꿀 때)이 생겼어요."],
   "2.9": ["알람 버튼 글자가 잘리지 않게 [다음 회까지] [이번 회만] [끄기]로 짧아졌어요.",
     "홈 맨 위에 PC 프로그램 안내가 생겼어요. 게임 화면 위에 보스 타이머를 띄울 수 있어요."],
   "2.8": ["알람 버튼이 [끄기] [이번 회 건너뛰기] [다음 회까지 건너뛰기]로 바뀌어 뜻이 더 분명해졌어요.",
@@ -1844,32 +2161,281 @@ const WHATS_NEW = {
 // 받침 여부로 조사 고르기 (버전 숫자는 마지막 숫자를 읽는 소리로)
 function josa(v, withBatchim, without) { return "013678".includes(String(v).slice(-1)) ? withBatchim : without; }
 let upMode = null;
-function openUp(mode, title, sub, notes) {
+const TT = (ko, en) => EN_MODE ? en : ko;
+// notes: string, or {i:icon, t:title, d:desc, n:true(새로워요), go:page, h:version header}
+function upRow(n) {
+  if (typeof n === "string") { const imp = /^\[(중요|Important)\]\s*/.test(n); n = { i: imp ? "⚠️" : "✨", t: n.replace(/^\[(중요|Important)\]\s*/, ""), imp }; }
+  if (n.h) return `<div class="up-hd">${esc(n.h)}</div>`;
+  return `<div class="up-it"><div class="up-ic">${n.i || "✨"}</div><div><h3>${esc(n.t)}${n.imp ? `<span class="up-imp">${TT("중요", "Important")}</span>` : ""}${n.n || n.tag === "new" ? `<span class="up-new">${TT("새로워요", "New")}</span>` : ""}${n.tag === "imp" ? `<span class="up-imv">${TT("좋아졌어요", "Improved")}</span>` : ""}${n.tag === "fix" ? `<span class="up-fix">${TT("고쳤어요", "Fixed")}</span>` : ""}</h3>`
+    + (n.d ? `<p>${esc(n.d)}</p>` : "") + (n.go ? `<button class="up-try" data-go="${n.go}">${TT("지금 해보기", "Try it")} ›</button>` : "") + (n.fix ? `<button class="up-try" data-fix="${n.fix}">${n.btn || TT("고치기", "Fix")} ›</button>` : "") + `</div></div>`;
+}
+function openUp(mode, title, sub, notes, opt) {
+  opt = opt || {};
   upMode = mode;
   $("up-title").textContent = title;
-  $("up-sub").textContent = sub;
-  $("up-notes").innerHTML = (notes || []).map(n => `<li>${esc(n)}</li>`).join("");
-  $("up-later").hidden = mode !== "update";
-  $("up-go").textContent = mode === "update" ? "업데이트" : "확인";
+  $("up-en").textContent = opt.en || "";
+  $("up-sub").innerHTML = sub;
+  $("up-notes").innerHTML = (notes || []).map(upRow).join("");
+  $("up-note").textContent = opt.note || "";
+  $("up-later").hidden = mode !== "update" && mode !== "ready";
+  $("up-go").hidden = mode === "progress";
+  $("up-go").textContent = mode === "update" ? TT("업데이트", "Update") : mode === "ready" ? TT("다시 시작", "Restart") : TT("닫기", "Close");
   $("up-wrap").classList.add("open");
+  $("up-notes").scrollTop = 0;
 }
 function closeUp(later) {
+  if (upMode === "progress") { upMode = null; $("up-wrap").classList.remove("open"); return; } // keeps downloading in the background
   if (upMode === "update" && later && bridge && bridge.updateLater) bridge.updateLater();
   upMode = null;
   $("up-wrap").classList.remove("open");
 }
+$("up-notes").addEventListener("click", e => { const f = e.target.closest("[data-fix]"); if (f) {
+    const k = f.dataset.fix;
+    if (k === "__hide") { try { localStorage.setItem("diagHide", diagSig()); } catch (x) {} paintVol(); paintPopup(); paintExtras(); toast(TT("점검 줄을 숨겼어요. 정보 탭 [알람 진단]에서 언제든 볼 수 있어요", "Hidden. You can still see it in Info > Alarm check")); }
+    else if (k === "__vol") { const need = S.events.find(e => e.on && !(e.vol >= 0)); if (need) { closeUp(false); openSheet(need.key); return; } }
+    else bridge && bridge[k] && bridge[k]();
+    closeUp(false); return; } const b = e.target.closest("[data-go]"); if (!b) return; closeUp(false); go(b.dataset.go); });
+const SAFE = () => TT("쓰던 대로 쓰셔도 돼요. <b>알람 설정은 그대로예요.</b>", "Use it as before. <b>Your alarm settings stay as they are.</b>");
+// 받침 여부로 조사 고르기 (버전 숫자는 마지막 숫자를 읽는 소리로)
+function newsOf(v) { return (EN_MODE && WHATS_NEW_EN[v]) || WHATS_NEW[v]; }
 window.showUpdate = u => {
   if (upMode) return;
   const cur = u.current;
-  openUp("update", u.name ? `새 버전 ${u.name}${josa(u.name, "이", "가")} 나왔어요` : "새 버전이 나왔어요",
-    `지금 쓰는 버전은 ${cur}${josa(cur, "이에요", "예요")}. 업데이트할까요?`, u.notes);
+  const notes = (EN_MODE && u.notesEn && u.notesEn.length ? u.notesEn : u.notes) || [];
+  openUp("update", u.name ? TT(`새 버전 ${u.name}${josa(u.name, "이", "가")} 나왔어요`, `Version ${u.name} is out`) : TT("새 버전이 나왔어요", "A new version is out"),
+    `<span class="up-ver">${TT("지금 쓰는 버전", "You have")} <b>${esc(cur)}</b>${u.name ? ` → <b>${esc(u.name)}</b>` : ""}</span><br><b>${TT("업데이트하시겠어요?", "Update now?")}</b> ` + SAFE() + " " + TT("[업데이트]를 누르기 전에는 아무것도 받지 않아요. Wi‑Fi에서 하면 더 좋아요.", "Nothing downloads until you tap [Update]. Wi‑Fi is best."),
+    notes, { en: TT("Update", "") });
 };
+function verCmp(a, b) { const x = a.split(".").map(Number), y = b.split(".").map(Number); return (y[0] - x[0]) || ((y[1] || 0) - (x[1] || 0)); }
+function openHistory() {
+  const list = [];
+  Object.keys(WHATS_NEW).sort(verCmp).forEach(v => { list.push({ h: v }); (newsOf(v) || []).forEach(n => list.push(typeof n === "string" ? n : Object.assign({}, n, { go: null, n: false, tag: n.tag === "imp" || n.tag === "fix" ? n.tag : null }))); });
+  openUp("news", TT("지난 업데이트", "Past updates"), TT("버전별로 바뀐 점이에요.", "What changed in each version."), list);
+}
 $("up-later").onclick = () => closeUp(true);
 $("up-scrim").onclick = () => closeUp(true);
-$("up-go").onclick = () => { if (upMode === "update" && bridge && bridge.startUpdate) bridge.startUpdate(); closeUp(false); };
+$("up-go").onclick = () => {
+  if (upMode === "update" && bridge && bridge.startUpdate) { bridge.startUpdate(); upShowProgress(0); return; }
+  if (upMode === "ready" && bridge && bridge.completeUpdate) { bridge.completeUpdate(); return; }
+  closeUp(false);
+};
+// Flexible update: progress sheet while Play downloads, then a restart sheet. Called from the native side.
+function upShowProgress(pct) {
+  if (upMode !== "progress") {
+    upMode = null;
+    openUp("progress", TT("업데이트를 받는 중이에요", "Downloading the update"), TT("앱은 그대로 쓰셔도 돼요. 받기가 끝나면 알려드릴게요.", "Keep using the app. We'll tell you when it is ready."), [], { en: TT("Downloading", "") });
+    $("up-notes").innerHTML = `<div class="up-bar"><i id="up-bar-i"></i></div><div class="up-sub" id="up-pct"></div>`;
+  }
+  pct = Math.max(0, Math.min(100, pct | 0));
+  const bi = $("up-bar-i"); if (bi) bi.style.width = pct + "%";
+  const pp = $("up-pct"); if (pp) pp.textContent = pct + "%";
+}
+window.updProgress = pct => { if (upMode && upMode !== "progress" && upMode !== "update") return; upShowProgress(pct); };
+window.updReady = () => {
+  if (upMode === "ready") return;
+  upMode = null;
+  openUp("ready", TT("업데이트를 받았어요", "Update downloaded"), TT("다시 시작하면 새 버전이 적용돼요. <b>알람 설정은 그대로예요.</b>", "Restart to apply the new version. <b>Your alarm settings stay as they are.</b>"), [], { en: TT("Ready", "") });
+};
+window.updFail = () => { if (upMode === "progress") closeUp(false); toast(TT("업데이트에 실패했어요. 잠시 후 다시 시도해 주세요", "Update failed. Please try again later")); };
+window.updResult = k => toast(k === "latest" ? TT("최신 버전입니다", "You're on the latest version")
+  : k === "busy" ? TT("업데이트를 받고 있어요", "The update is downloading")
+  : TT("업데이트를 확인할 수 없어요. Google Play로 설치한 앱에서만 확인돼요", "Can't check for updates. Only works for apps installed from Google Play"));
 if (S.whatsNew && WHATS_NEW[S.version]) {
-  openUp("news", `${S.version}에서 바뀐 점`, "이번 업데이트에서 달라졌어요", WHATS_NEW[S.version]);
-  if (bridge && bridge.markNewsSeen) bridge.markNewsSeen();
+  openUp("news", TT("업데이트가 완료됐어요", "Update complete"), TT(`<b>${esc(S.version)}</b> 버전에서 달라진 점이에요. `, `What changed in <b>${esc(S.version)}</b>. `) + SAFE(), newsOf(S.version), { en: TT("Update complete", ""), note: TT("정보 탭 › 새 소식 보기에서 다시 볼 수 있어요", "See again in Info › What's new") });
+}
+if (S.whatsNew && bridge && bridge.markNewsSeen) bridge.markNewsSeen();
+function openNewsNow() {
+  const n = newsOf(S.version);
+  if (!n) return openHistory();
+  openUp("news", TT(`${S.version} 새 소식`, `What's new in ${S.version}`), SAFE(), n.map(x => typeof x === "string" ? x : Object.assign({}, x, { go: null })), { en: TT("What's new", "") });
+}
+
+/* ---------- English (auto by phone language, or chosen in the Info tab) ----------
+   The page is written in Korean; in English mode every text node and label is translated here, short and button-sized.
+   Anything not found stays as it is, so a missing entry is a Korean line, never a broken screen. */
+const EN_EXACT = {
+  "알람 진단": "Alarm check", "지난 업데이트": "Past updates", "오늘 하루 알람 끄기": "Mute today", "내일 새벽 6시까지 모든 알람이 울리지 않아요": "No alerts until 6 AM tomorrow", "체크리스트 알림": "Checklist reminder", "매일 정한 시간에 체크리스트를 확인하라고 알려줘요": "A daily nudge to check your checklist", "시간": "Time", "요일": "Days", "예전 버전에서 바뀐 점을 다시 봐요": "See what changed in earlier versions", "알림이 안 울릴 때 확인할 항목이에요": "What to check if alerts don't ring", "확인하기": "Check", "✓ 정상 · ✗ 확인 필요": "✓ OK · ✗ needs attention", "📤 다음 보스 공유": "📤 Share next boss",
+  "시작": "starts", "종료": "ends", "자동": "Auto", "언어 · Language": "Language",
+  "디아4 월드보스 출현 일정 및 알림 앱": "Diablo IV world boss timer & alerts",
+  "월드보스": "World Boss", "지옥물결": "Helltide", "군단": "Legion",
+  "🖥 PC 게임 화면 위에 보스 타이머 띄우기": "🖥 Boss timer over your PC game", "· PC 프로그램": "· PC app",
+  "줄이기": "Hide", "🖥 PC 프로그램 · 펼치기 ▾": "🖥 PC app · expand ▾",
+  "방해금지": "Quiet", "· 알림이 울리지 않아요": "· alerts muted",
+  "폰 알람 음량이 낮아요": "Phone alarm volume is low", "· 눌러서 조정": "· tap to adjust",
+  "이 꺼져 있어요 · 눌러서 켜기": " is off · tap to turn on",
+  "알람 팝업": "Alarm pop-up", "잠금화면 알람": "Lock-screen alarm", "정확한 시간 알람": "Exact alarms",
+  "대기": "Wait", "건너뛰기": "Skip", "시간이 안 맞나요? 직접 맞추기": "Time off? Adjust it",
+  "진행 중": "Live", "종료까지 남은 시간 ·": "Time left ·", "곧 시작": "Soon", "알림 꺼짐": "Alerts off",
+  "눌러서 다시 켜기 · 설정은 그대로 남아 있어요": "Tap to turn on · settings kept",
+  "개발자 운영 사이트": "Developer's site", "stackupinfra.com (IT 인프라 입문 홈페이지)": "stackupinfra.com (IT infrastructure basics)",
+  "앞으로 24시간 동안의 이벤트 일정": "Events in the next 24 hours", "전체": "All",
+  "이번 시즌 빌드 티어와 보스별 드롭 아이템": "Season build tiers & boss loot",
+  "시즌 빌드 티어 리스트": "Build tier list", "엔드게임 · 레벨링 · 푸시": "Endgame · Leveling · Push",
+  "직업별 인기 빌드": "Popular builds by class",
+  "야만용사": "Barbarian", "도적": "Rogue", "원소술사": "Sorcerer", "강령술사": "Necromancer",
+  "드루이드": "Druid", "혼령사": "Spiritborn", "성기사": "Paladin", "악마술사": "Warlock",
+  "보스 루트 테이블": "Boss loot tables", "보스별 드롭 · 신화 고유 아이템": "Drops by boss · Mythic uniques",
+  "op.gg가 열려요. 뒤로 가기로 앱에 돌아와요.": "",
+  "알림이 제때 울리도록 권한을 확인하세요": "Check permissions so alerts ring on time",
+  "알림 허용": "Notifications", "켜짐": "On", "꺼짐": "Off", "켜기": "Turn on",
+  "알림을 처음부터 크게 보려면": "Galaxy: show alerts expanded",
+  "갤럭시워치에서 알림 받기": "Galaxy Watch alerts",
+  "따로 설치할 건 없어요. 폰 알림이 워치로 같이 와요.": "Nothing to install. Phone alerts also show on your watch.",
+  "정확한 시간에 알람": "Exact alarms", "테스트 알림": "Test alert", "보내기": "Send",
+  "온라인 일정 동기화": "Online sync", "지금": "Now",
+  "보스 이름·지역은 helltides.com에서 받아와요. 시간은 앱이 직접 계산해서 인터넷이 없어도 맞아요.": "Boss names & zones come from helltides.com. Times are calculated in the app, so they work offline too.",
+  "PC 게임 화면 위 타이머": "PC game overlay", "디아4 화면 위에 월드보스·지옥물결·군단 타이머를 띄워요": "Floats timers over your Diablo IV window", "보기": "View",
+  "PC에서도 알림 받기": "Alerts on PC", "카톡 '나와의 채팅'이나 메일로 링크를 보내고, PC에서 열면 지금 알림 설정 그대로 울려요": "Send yourself a link, open it on your PC, and it rings with your current settings", "링크 보내기": "Send link",
+  "방해금지 시간": "Quiet hours", "이 시간에는 알림이 울리지 않아요": "No alerts during this time", "부터": "from", "까지": "to", "적용": "Apply to",
+  "폰 방해금지 모드 따르기": "Follow phone Do Not Disturb", "폰이 방해금지일 때 이 앱 알림도 울리지 않아요": "No alerts while your phone is in Do Not Disturb",
+  "알람 소리 서서히 키우기": "Gradual volume rise", "알람이 작게 시작해 몇 초 동안 커져요": "Alarm starts quiet and rises over a few seconds",
+  "알림 테스트": "Test alarm", "지금 설정으로 월드보스 알람을 한 번 울려봐요": "Rings the World Boss alarm now with your settings", "울려보기": "Ring now",
+  "시즌 종료 알림": "Season-end reminder", "시즌이 끝나기 3일 전과 하루 전 낮 12시에 알려줘요": "Reminder 3 days and 1 day before the season ends, at noon",
+  "설정 백업 · 복원": "Backup & restore", "폰을 바꿔도 알람 설정을 그대로 가져와요": "Carry your alarm settings to a new phone",
+  "백업 보내기": "Send backup", "복사한 백업 복원": "Restore copied backup",
+  "앱을 닫으면 알림 안 울림": "Only while app is open", "켜면 최근 앱 목록에 앱이 있을 때만 울려요": "Rings only while the app is in your recent apps",
+  "앱 버전": "Version", "미리보기": "Preview", "계산 방식": "Method", "온라인 동기화 + 고정 주기 계산": "Online sync + fixed-cycle math",
+  "이 앱은 팬이 만든 비공식 도구이며 Blizzard Entertainment와 관련이 없습니다. 게임 업데이트로 주기가 바뀌면 시간이 어긋날 수 있습니다.": "",
+  "원하는 기능, 불편한 점, 버그 무엇이든 알려주세요": "Tell us about ideas, problems or bugs",
+  "앱은 전체적으로 어떠세요?": "How do you like the app?", "(선택)": "(optional)", "별로예요": "Not great", "최고예요": "Love it",
+  "하고 싶은 말": "Your message",
+  "익명으로 전달되며 개발자만 볼 수 있어요. 몇 번이든 다시 보낼 수 있어요. 고칠 때 참고하도록 앱 버전과 폰 기종만 함께 보내요. 개발자가 답을 남기면 아래에 표시돼요.": "Sent anonymously; only the developer sees it. Send as many as you like. Only the app version and phone model are included, to help with fixes. Replies show up below.",
+  "내가 보낸 의견": "My feedback", "개발자 답변": "Developer reply",
+  "알림": "Alerts", "일정": "Schedule", "공략": "Guide", "의견": "Feedback", "정보": "Info", "설정": "Settings",
+  "PC 게임 화면 위에 타이머": "Timer over your PC game",
+  "Windows PC용 프로그램이에요. 게임 화면 위에 타이머를 띄워 주고, 보스 직전에 알람이 울려요. PC에서 위 주소를 열어 내려받으세요.": "A Windows PC program. It floats a timer over your game and rings just before the boss. Open the link above on your PC to download.",
+  "주소 복사": "Copy link", "PC로 링크 보내기": "Send link to PC", "나중에": "Later", "업데이트": "Update", "업데이트 확인": "Check for updates", "새 소식 보기": "What's new", "새 버전이 있는지 Google Play에서 확인해요": "Looks for a new version on Google Play", "지금 버전에서 달라진 점을 봐요": "See what changed in this version", "확인": "OK",
+  "언제 알려드릴까요?": "Remind me", "· 최대 3개까지 고를 수 있어요": "· up to 3",
+  "알람음": "Sound", "벨소리 선택": "Choose ringtone", "알람 음량": "Volume", "폰 음량 그대로": "Phone volume", "직접 정하기": "Custom",
+  "막대에서 손을 떼면 그 크기로 잠깐 들려드려요": "Release the slider to hear a preview",
+  "울림 방식": "Ring mode", "한 번만 울림": "Ring once", "끌 때까지 계속": "Until stopped",
+  "계속 울림은 알림의 \"소리 끄기\"를 누르거나 알림을 지울 때까지 반복돼요 (최대 5분).": "Repeats until you stop it or dismiss the alert (max 5 min).",
+  "이 설정으로 테스트 알림 보내기": "Test with these settings",
+  "시간 보정": "Adjust time", "· 둘 중 편한 쪽으로 입력": "· either way works", "helltides.com에서 시간 확인하기 ↗": "Check time on helltides.com ↗",
+  "시간": "h", "분 후 시작": "min until start", "맞추기": "Set", "에 시작": "start time",
+  "시즌 교체 발표 대기 중": "Waiting for season change announcement", "예상 종료일이 지났어요 · 블리자드 발표를 기다리고 있어요": "Estimated end date passed · waiting for Blizzard's announcement", 
+  "종료일은 아직 발표 전이에요": "End date not announced yet", "오늘이나 내일쯤 끝날 수 있어요": "May end today or tomorrow", "오늘 시즌이 끝나요": "Season ends today",
+  "폰 방해금지 중": "Phone Do Not Disturb", "확인하는 중…": "Checking…", "방금": "just now",
+  "앱에서 동작해요": "Works in the app", "확인하는 중이에요": "Checking…", "건너뛰기를 취소했어요": "Skip cancelled",
+  "폰 알람 음량 그대로 울려요": "Rings at the phone's alarm volume",
+  "폰이 방해금지일 때 알림이 울리지 않아요": "No alerts while your phone is in Do Not Disturb", "폰 방해금지와 상관없이 울려요": "Rings regardless of Do Not Disturb",
+  "월드보스 알람을 울려요. 잠금 화면에서도 확인해 보세요": "Ringing the World Boss alarm. Try it on your lock screen too",
+  "시즌이 끝나기 3일 전과 하루 전에 알려줘요": "We'll remind you 3 days and 1 day before the season ends", "시즌 종료 알림을 껐어요": "Season-end reminder off",
+  "복사해 둔 백업으로 알람 설정을 바꿀까요? 지금 설정은 덮어써져요.": "Replace your alarm settings with the copied backup? Current settings will be overwritten.",
+  "복사한 백업을 찾지 못했어요. 백업 글을 길게 눌러 [복사]한 뒤 다시 눌러 주세요": "No backup found. Long-press the backup text, tap Copy, then try again.",
+  "앱을 닫으면 알림이 울리지 않아요": "No alerts when the app is closed", "앱을 닫아도 알림이 울려요": "Alerts ring even when the app is closed",
+  "방해금지를 껐어요": "Quiet hours off", "알림은 하나 이상 있어야 해요": "Keep at least one alert", "보스는 하나 이상 켜져 있어야 해요": "Keep at least one boss on", "알람 받을 보스": "Bosses to alert", "· 끈 보스만 나오는 회차는 건너뛰어요": "· spawns with only muted bosses are skipped", "보스 이름이 확인된 일정에만 적용돼요": "Applies to spawns with a known boss name", "모든 보스를 알려드려요": "All bosses will ring",
+  "끌 때까지 계속 울려요": "Rings until stopped", "한 번만 울려요": "Rings once",
+  "시작 시각을 입력해 주세요": "Enter a start time", "남은 시간을 입력해 주세요": "Enter the time left",
+  "기본 일정으로 되돌렸어요": "Reset to default schedule", "테스트 알림을 보냈어요": "Test alert sent",
+  "게임과 시간이 다르면 여기서 맞춰주세요. 다음 일정이 모두 함께 바뀌어요.": "If the time differs from the game, adjust it here. All upcoming times shift together.",
+  "앱에서 벨소리 목록이 열려요": "Opens the ringtone list in the app", "주소를 복사했어요": "Link copied",
+  "보내주셔서 고마워요! 다음 업데이트에 참고할게요.": "Thanks! We'll use this in the next update.",
+  "새 버전이 나왔어요": "A new version is available", "이번 업데이트에서 달라졌어요": "Changes in this update",
+  "기본 알림음": "Default sound", "알람 해제": "Turn off", "이번 회만": "Skip this one", "끄기": "Stop",
+  "되돌리기": "Undo", "기본값으로 되돌리기": "Reset to default", "닫기": "Close",
+  "@앱 아이콘": "App icon", "@테스트 알림 보내기": "Send test alert", "@설정": "Settings", "@줄이기": "Hide", "@닫기": "Close",
+  "@방해금지 시간": "Quiet hours", "@시작": "Start", "@끝": "End", "@폰 방해금지 모드 따르기": "Follow phone Do Not Disturb",
+  "@알람 소리 서서히 키우기": "Gradual volume rise", "@시즌 종료 알림": "Season-end reminder", "@앱을 닫으면 알림 안 울림": "Only while app is open",
+  "@알람 음량": "Alarm volume", "@이 크기로 들어보기": "Preview at this volume", "@시간": "Hours", "@분": "Minutes", "@시작 시각": "Start time",
+  "@예) 지옥물결 알림은 저녁에만 받고 싶어요": "e.g. I only want Helltide alerts in the evening",
+  "@게임 화면 위 타이머 박스": "Timer box over the game",
+};
+const EN_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const KO_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const enDate = (m, d, w) => `${w ? EN_DAYS[KO_DAYS.indexOf(w)] + ", " : ""}${EN_MONTHS[m - 1]} ${d}`;
+// Leads like "시작 5분 전", "10분 전 · 1분 전", "시작할 때"
+const enLeads = s => s.replace(/시작 (\d+)분 전/g, "$1 min before").replace(/(\d+)분 전/g, "$1 min before").replace(/시작할 때/g, "at start");
+const enRel = (h, m) => h ? `${h}h${m ? " " + m + "m" : ""}` : `${m}m`;
+// Specific patterns first; each returns the English line
+const EN_RULES = [
+  [/^✓ (.+)$/, (m, a) => "✓ " + tr(a)],
+  [/^(\d+)월 (\d+)일 \((.)\)$/, (m, a, b, c) => enDate(+a, +b, c)],
+  [/^(\d+)월 (\d+)일$/, (m, a, b) => enDate(+a, +b)],
+  [/^시작 (\d+)월 (\d+)일 \((.)\)$/, (m, a, b, c) => "Started " + enDate(+a, +b, c)],
+  [/^시즌 (\d+)$/, (m, a) => `Season ${a}`],
+  [/^시즌 종료까지 (약 )?(\d+)일 남음$/, (m, a, b) => `Season ends in ${a ? "~" : ""}${b} day${b == 1 ? "" : "s"}`],
+  [/^(.+)쯤으로 보여요 · 블리자드 발표 전 예상$/, (m, a) => `Likely ${tr(a)} · estimate until Blizzard confirms`],
+  [/^(.+) 종료 · 블리자드 발표$/, (m, a) => `Ends ${tr(a)} · per Blizzard`],
+  [/^시즌 (약 )?(\d+)% 진행$/, (m, a, b) => `Season ${a ? "~" : ""}${b}% done`],
+  [/^알림: (.+)$/, (m, a) => "Alerts: " + enLeads(a)],
+  [/^다음 (.+) 알림 울려요$/, (m, a) => `Next alert ${a}`],
+  [/^(.+) 알림 건너뜀 · 안 울려요$/, (m, a) => `${a} alert skipped · won't ring`],
+  [/^(.+) 알림은 건너뛸게요$/, (m, a) => `Skipping the ${a} alert`],
+  [/^(\d+)분 후$/, (m, a) => `in ${a} min`],
+  [/^(\d+)시간 (?:(\d+)분 )?후$/, (m, h, mm) => `in ${enRel(h, mm)}`],
+  [/^(\d+)분 전$/, (m, a) => `${a} min ago`],
+  [/^(\d+)시간 전$/, (m, a) => `${a}h ago`],
+  [/^(\d+)일 전$/, (m, a) => `${a}d ago`],
+  [/^(\d+)월 (\d+)일 기준 · 마지막 확인 (.+)$/, (m, a, b, c) => `As of ${enDate(+a, +b)} · checked ${tr(c)}`],
+  [/^(\d+)월 (\d+)일 기준 · 앱이 직접 계산$/, (m, a, b) => `As of ${enDate(+a, +b)} · calculated in the app`],
+  [/^마지막 확인 · (.+)$/, (m, a) => "Last checked · " + tr(a)],
+  [/^기준 시각: (.+)$/, (m, a) => "Reference times: " + a.replace(/월드보스/g, "World Boss").replace(/지옥물결/g, "Helltide").replace(/군단/g, "Legion")],
+  [/^방해금지 (.+) ~ (.+)$/, (m, a, b) => `Quiet hours ${a} ~ ${b}`],
+  [/^(.+) 알림 설정$/, (m, a) => `${tr(a)} alert settings`],
+  [/^(.+) 알림을 (켰어요|다시 켰어요)$/, (m, a) => `${tr(a)} alerts on`],
+  [/^(.+) 알림을 껐어요$/, (m, a) => `${tr(a)} alerts off`],
+  [/^(.+) 알람은 (\d+)% 크기로 울려요$/, (m, a, b) => `${tr(a)} rings at ${b}% volume`],
+  [/^(.+): 방해금지 시간엔 안 울려요$/, (m, a) => `${tr(a)}: muted in quiet hours`],
+  [/^(.+): 방해금지 시간에도 울려요$/, (m, a) => `${tr(a)}: rings in quiet hours`],
+  [/^(.+): (.+) 알려드려요$/, (m, a, b) => `${tr(a)}: ${enLeads(b)}`],
+  [/^알림은 (\d+)개까지 고를 수 있어요$/, (m, a) => `Up to ${a} alerts`],
+  [/^(.+) 다음 시작을 (.+)로 맞췄어요$/, (m, a, b) => `${tr(a)} next start set to ${b}`],
+  [/^(.+) 테스트 알림을 보냈어요$/, (m, a) => `Test alert sent for ${tr(a)}`],
+  [/^설정 (\d+)개를 복원했어요$/, (m, a) => `Restored ${a} settings`],
+  [/^새 버전 (.+?)(이|가) 나왔어요$/, (m, a) => `Version ${a} is available`],
+  [/^지금 쓰는 버전은 (.+?)(이에요|예요)\. 업데이트할까요\?$/, (m, a) => `You're on ${a}. Update now?`],
+  [/^(.+)에서 바뀐 점$/, (m, a) => `What's new in ${a}`],
+  [/^(\d+)점$/, (m, a) => `${a} star${a == 1 ? "" : "s"}`],
+  [/^(.+) 알림$/, (m, a) => `${tr(a)} alerts`],
+  [/^(\d+)월 (\d+)일 · 번호 (\S+) · (.+)$/, (m, a, b, c, d) => `${enDate(+a, +b)} · No. ${c} · ${d === "전달됨" ? "delivered" : "sending"}`],
+];
+// Pieces inside longer lines ("Morning Flower · 계속 울림 · 눌러서 변경", " · 음량 50%")
+const EN_TOKENS = [
+  ["계속 울림", "repeats"], ["눌러서 변경", "tap to change"], ["기본 알림음", "Default sound"], ["음량", "vol"],
+  ["눌러서 켜기", "tap to turn on"], ["월드보스", "World Boss"], ["지옥물결", "Helltide"], ["군단", "Legion"],
+  ["알림이 울리지 않아요", "alerts muted"], ["폰 방해금지 중", "Phone Do Not Disturb"],
+];
+function tr(s) {
+  if (!EN_MODE || typeof s !== "string" || !/[가-힣]/.test(s)) return s;
+  const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], t = s.trim();
+  if (Object.prototype.hasOwnProperty.call(EN_EXACT, t)) return lead + EN_EXACT[t] + (EN_EXACT[t] ? tail : "");
+  for (const [re, f] of EN_RULES) { const m = t.match(re); if (m) return lead + f(...m) + tail; }
+  let out = t;
+  for (const [k, v] of EN_TOKENS) out = out.split(k).join(v);
+  return lead + out + tail;
+}
+const trAttr = a => ["aria-label", "placeholder", "title", "alt"].includes(a);
+function trNode(n) {
+  if (n.nodeType === 3) {
+    const v = n.nodeValue;
+    if (/[가-힣]/.test(v)) { const r = tr(v); if (r !== v) n.nodeValue = r; }
+  } else if (n.nodeType === 1) {
+    if (n.tagName === "SCRIPT" || n.tagName === "STYLE") return;
+    if (n.hasAttribute("data-en-html") && !n.__enDone) { n.__enDone = true; n.innerHTML = n.getAttribute("data-en-html"); return; }
+    for (const a of ["aria-label", "placeholder", "title", "alt"]) {
+      const v = n.getAttribute(a);
+      if (v && /[가-힣]/.test(v)) { const r = EN_EXACT["@" + v] ?? tr(v); if (r !== v) n.setAttribute(a, r); }
+    }
+    for (let c = n.firstChild; c; c = c.nextSibling) trNode(c);
+  }
+}
+if (EN_MODE) {
+  const _confirm = window.confirm.bind(window), _prompt = window.prompt.bind(window);
+  window.confirm = m => _confirm(tr(m)); window.prompt = (m, d) => _prompt(tr(m), d);
+  let busy = false;
+  const run = muts => {
+    if (busy) return; busy = true;
+    try {
+      for (const m of muts) {
+        if (m.type === "characterData") trNode(m.target);
+        else if (m.type === "attributes") { const v = m.target.getAttribute(m.attributeName); if (v && /[가-힣]/.test(v)) trNode(m.target); }
+        else m.addedNodes.forEach(trNode);
+      }
+    } finally { busy = false; }
+  };
+  new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "placeholder", "title", "alt"] });
+  trNode(document.body);
 }
 
 buildHome(); buildSchedule(); buildBuilds(); paintSettings(); paintInfo(); paintQuiet(); paintSync(); paintClan();
