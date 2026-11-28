@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private var updateManager: com.google.android.play.core.appupdate.AppUpdateManager? = null
     private var updateInfo: com.google.android.play.core.appupdate.AppUpdateInfo? = null
     private var fromAlarm = false
+    @Volatile private var lastOfferCode = 0
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -191,7 +192,31 @@ class MainActivity : Activity() {
                 .put("notesEn", release?.optJSONArray("notesEn") ?: JSONArray())
             pendingUpdate = "window.showUpdate && showUpdate($offer)"
             showPendingUpdate()
-        }.addOnFailureListener { if (manual) js("window.updResult && updResult('error')") }
+        }.addOnFailureListener { fallbackNotice(manual) }
+    }
+
+    /**
+     * Installs Play can't check (sideloaded etc.): quietly compare season.json "release" with the running version
+     * and, if newer, show the same sheet with a [Play 스토어] button. Silent when offline or nothing newer.
+     */
+    private fun fallbackNotice(manual: Boolean) {
+        val release = runCatching { JSONObject(Prefs(this).remoteConfig()).getJSONObject("release") }.getOrNull()
+        val code = release?.optInt("code") ?: 0
+        val pi = packageManager.getPackageInfo(packageName, 0)
+        val cur = if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode.toInt() else @Suppress("DEPRECATION") pi.versionCode
+        if (release == null || code <= cur) {
+            if (manual) js("window.updResult && updResult('error')"); return
+        }
+        if (!manual && Prefs(this).updateLaterToday(code)) return
+        updateInfo = null
+        lastOfferCode = code
+        val offer = JSONObject().put("code", code).put("store", true)
+            .put("current", pi.versionName ?: "")
+            .put("name", release.optString("name"))
+            .put("notes", release.optJSONArray("notes") ?: JSONArray())
+            .put("notesEn", release.optJSONArray("notesEn") ?: JSONArray())
+        pendingUpdate = "window.showUpdate && showUpdate($offer)"
+        showPendingUpdate()
     }
 
     private fun showPendingUpdate() {
@@ -447,6 +472,12 @@ class MainActivity : Activity() {
             if (!ok) js("window.updFail && updFail()")
         }
 
+        @JavascriptInterface
+        fun openStore() = runOnUiThread {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))) }
+                .recoverCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName"))) }
+        }
+
         /** [다시 시작]: installs the downloaded update and restarts the app. */
         @JavascriptInterface
         fun completeUpdate() = runOnUiThread { runCatching { updateManager?.completeUpdate() } }
@@ -457,7 +488,8 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun updateLater() {
-            updateInfo?.let { Prefs(this@MainActivity).setUpdateLater(it.availableVersionCode()) }
+            val c = updateInfo?.availableVersionCode() ?: lastOfferCode
+            if (c > 0) Prefs(this@MainActivity).setUpdateLater(c)
         }
 
         @JavascriptInterface

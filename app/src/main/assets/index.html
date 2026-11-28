@@ -2084,6 +2084,7 @@ paintChecklist();
 /* ---------- update offer / what's new ---------- */
 // Shown once after updating to this version (bundled, works offline). Add the new version's lines each release.
 const WHATS_NEW_EN = {
+  "3.13": [{ i: "🔔", t: "Notice for other installs too", d: "Apps Play can't check (e.g. sideloaded) quietly show the new-version notice with a [Play Store] button.", tag: "new" }],
   "3.12": [{ i: "⬇️", t: "Update without leaving the app", d: "When a new version is out, a sheet asks [Update?]. Nothing downloads until you tap [Update]; keep using the app while it downloads, then tap [Restart].", tag: "new" },
     { i: "🔎", t: "Check for updates", d: "Info › [Check for updates] looks for a new version. It says \"You're on the latest version\" when there is none.", tag: "new", go: "info" },
     { i: "📰", t: "What's new button", d: "Info › [What's new] shows what changed in this version any time.", tag: "new", go: "info" },
@@ -2109,6 +2110,7 @@ const WHATS_NEW_EN = {
     "New: Alarm check and Test alarm in the Info tab, and a Share next boss link on the World Boss card."]
 };
 const WHATS_NEW = {
+  "3.13": [{ i: "🔔", t: "직접 설치한 앱도 안내", d: "Play로 확인이 안 되는 앱(직접 설치 등)도 새 버전이 나오면 조용히 알려드려요. [Play 스토어]에서 받을 수 있어요.", tag: "new" }],
   "3.12": [{ i: "⬇️", t: "앱을 켠 채로 업데이트", d: "새 버전이 나오면 [업데이트하시겠어요?] 창이 떠요. [업데이트]를 누르기 전에는 아무것도 받지 않아요. 받는 동안 앱을 그대로 쓰고, 끝나면 [다시 시작]을 눌러요.", tag: "new" },
     { i: "🔎", t: "업데이트 확인", d: "정보 탭 [업데이트 확인]으로 새 버전이 있는지 바로 확인해요. 없으면 [최신 버전입니다]라고 알려줘요.", tag: "new", go: "info" },
     { i: "📰", t: "새 소식 보기", d: "정보 탭 [새 소식 보기]로 지금 버전에서 달라진 점을 언제든 다시 봐요.", tag: "new", go: "info" },
@@ -2160,7 +2162,7 @@ const WHATS_NEW = {
 };
 // 받침 여부로 조사 고르기 (버전 숫자는 마지막 숫자를 읽는 소리로)
 function josa(v, withBatchim, without) { return "013678".includes(String(v).slice(-1)) ? withBatchim : without; }
-let upMode = null;
+let upMode = null, upStore = false;
 const TT = (ko, en) => EN_MODE ? en : ko;
 // notes: string, or {i:icon, t:title, d:desc, n:true(새로워요), go:page, h:version header}
 function upRow(n) {
@@ -2179,7 +2181,7 @@ function openUp(mode, title, sub, notes, opt) {
   $("up-note").textContent = opt.note || "";
   $("up-later").hidden = mode !== "update" && mode !== "ready";
   $("up-go").hidden = mode === "progress";
-  $("up-go").textContent = mode === "update" ? TT("업데이트", "Update") : mode === "ready" ? TT("다시 시작", "Restart") : TT("닫기", "Close");
+  $("up-go").textContent = mode === "update" ? (upStore ? TT("Play 스토어", "Play Store") : TT("업데이트", "Update")) : mode === "ready" ? TT("다시 시작", "Restart") : TT("닫기", "Close");
   $("up-wrap").classList.add("open");
   $("up-notes").scrollTop = 0;
 }
@@ -2200,6 +2202,7 @@ const SAFE = () => TT("쓰던 대로 쓰셔도 돼요. <b>알람 설정은 그�
 function newsOf(v) { return (EN_MODE && WHATS_NEW_EN[v]) || WHATS_NEW[v]; }
 window.showUpdate = u => {
   if (upMode) return;
+  upStore = !!u.store;
   const cur = u.current;
   const notes = (EN_MODE && u.notesEn && u.notesEn.length ? u.notesEn : u.notes) || [];
   openUp("update", u.name ? TT(`새 버전 ${u.name}${josa(u.name, "이", "가")} 나왔어요`, `Version ${u.name} is out`) : TT("새 버전이 나왔어요", "A new version is out"),
@@ -2215,6 +2218,7 @@ function openHistory() {
 $("up-later").onclick = () => closeUp(true);
 $("up-scrim").onclick = () => closeUp(true);
 $("up-go").onclick = () => {
+  if (upMode === "update" && upStore) { if (bridge && bridge.openStore) bridge.openStore(); closeUp(false); return; }
   if (upMode === "update" && bridge && bridge.startUpdate) { bridge.startUpdate(); upShowProgress(0); return; }
   if (upMode === "ready" && bridge && bridge.completeUpdate) { bridge.completeUpdate(); return; }
   closeUp(false);
