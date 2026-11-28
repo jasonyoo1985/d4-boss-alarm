@@ -472,6 +472,14 @@ class MainActivity : Activity() {
             if (!ok) js("window.updFail && updFail()")
         }
 
+        /** [다시 시작]: installs the downloaded update and restarts the app. */
+        @JavascriptInterface
+        fun completeUpdate() = runOnUiThread { runCatching { updateManager?.completeUpdate() } }
+
+        /** [업데이트 확인]: the result comes back through updResult('latest'|'error'|'busy') or the update sheet. */
+        @JavascriptInterface
+        fun checkUpdate() = runOnUiThread { checkForUpdate(manual = true) }
+
         @JavascriptInterface
         fun openStore() = runOnUiThread {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))) }
