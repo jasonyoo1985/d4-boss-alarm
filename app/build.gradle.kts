@@ -11,8 +11,8 @@ android {
         applicationId = "com.jaewook.d4timer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 66
-        versionName = "3.12"
+        versionCode = 67
+        versionName = "3.13"
     }
 
     // A fixed key so each new APK installs over the previous one
