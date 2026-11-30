@@ -18,15 +18,15 @@
     "answers": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWfD6vPXuLj3S2ZU4fyxTYAZjnBkTfwbtWdVOr_afKsT8KVxzqRDf5pEa_o_Lsf242xrYIsa_cUZMN/pub?gid=2118330553&single=true&output=csv"
   },
   "release": {
-    "code": 65,
-    "name": "3.11",
+    "code": 67,
+    "name": "3.13",
     "notes": [
-      "홈의 [알람 점검 필요] 줄을 정리했어요. 직접 꺼둔 알람은 세지 않아요.",
-      "알람 볼륨이 낮을 때 [고치기]로 바로 조정하고, 점검 안내는 숨길 수 있어요."
+      "새 버전 알림이 더 부드러워졌어요. 업데이트는 앱을 쓰는 중에 받고, 끝나면 [다시 시작]으로 적용해요.",
+      "Play로 확인이 안 되는 앱도 새 버전을 조용히 알려드려요."
     ],
     "notesEn": [
-      "Cleaned up the Alarm check line on Home. Alarms you turned off yourself aren't counted.",
-      "Low alarm volume now has a quick Fix, and the notice can be hidden."
+      "Update prompts are smoother: download while you use the app, then apply with Restart.",
+      "Apps Google Play can't check now quietly get a new-version notice too."
     ]
   },
   "clans": {
