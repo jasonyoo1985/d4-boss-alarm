@@ -18,15 +18,15 @@
     "answers": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWfD6vPXuLj3S2ZU4fyxTYAZjnBkTfwbtWdVOr_afKsT8KVxzqRDf5pEa_o_Lsf242xrYIsa_cUZMN/pub?gid=2118330553&single=true&output=csv"
   },
   "release": {
-    "code": 64,
-    "name": "3.10",
+    "code": 67,
+    "name": "3.13",
     "notes": [
-      "광고를 모두 없앴어요. 이제 깔끔하게 알람만 쓸 수 있어요.",
-      "알림 시간 프리셋, 오늘 하루 알람 끄기, 알람 상태 점검·고치기가 추가됐어요."
+      "새 버전 알림이 더 부드러워졌어요. 업데이트는 앱을 쓰는 중에 받고, 끝나면 [다시 시작]으로 적용해요.",
+      "Play로 확인이 안 되는 앱도 새 버전을 조용히 알려드려요."
     ],
     "notesEn": [
-      "All ads have been removed. Just a clean alarm app now.",
-      "Added notification timing presets, a one-day alarm pause, and alarm diagnostics with a quick fix."
+      "Update prompts are smoother: download while you use the app, then apply with Restart.",
+      "Apps Google Play can't check now quietly get a new-version notice too."
     ]
   },
   "clans": {
