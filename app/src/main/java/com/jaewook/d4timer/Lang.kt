@@ -14,7 +14,18 @@ object Lang {
         else -> Locale.getDefault().language != "ko"
     }
 
-    fun init(context: Context) { en = resolve(context) }
+    /** "ja" or "zh" (Traditional) when the phone uses it and the language is Auto: the page and notifications keep English text but show key names in that language. */
+    @Volatile var sub = ""
+
+    fun init(context: Context) {
+        en = resolve(context)
+        val l = Locale.getDefault()
+        sub = if (!en || Prefs(context).lang() != "auto") "" else when {
+            l.language == "ja" -> "ja"
+            l.language == "zh" && (l.country in setOf("TW", "HK", "MO") || l.script == "Hant") -> "zh"
+            else -> ""
+        }
+    }
 
     /** The language the page uses: "ko" or "en". */
     fun code(context: Context) = if (resolve(context)) "en" else "ko"

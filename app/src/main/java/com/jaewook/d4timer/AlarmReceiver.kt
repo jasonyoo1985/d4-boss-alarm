@@ -23,6 +23,8 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         val start = intent.getLongExtra(Alarms.EXTRA_START, 0L)
+        // [알림 테스트]: rings regardless of quiet hours or mute, so the check is honest about sound and lock screen
+        if (intent.getBooleanExtra(EXTRA_TEST, false)) { notify(context, e, start, this); return }
         if (intent.action == ACTION_DISABLE) {
             // Turn this event's alarm off completely; the settings (lead times, sound...) stay as they are
             Prefs(context).setOn(e, false)
@@ -76,6 +78,7 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        const val EXTRA_TEST = "test_alarm"
         const val ACTION_STOP = "com.jaewook.d4timer.STOP"
         const val ACTION_SKIP_NEXT = "com.jaewook.d4timer.SKIP_NEXT"
         const val ACTION_DISMISS = "com.jaewook.d4timer.DISMISS"

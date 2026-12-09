@@ -17,6 +17,7 @@ object Widgets {
     fun refreshAll(context: Context) {
         BossWidget.refresh(context)
         SmallWidget.refresh(context)
+        LargeWidget.refresh(context)
     }
 
     /** Start shown for [e] (the running one while live) and the moment the widget must redraw. */
@@ -79,6 +80,39 @@ class SmallWidget : AppWidgetProvider() {
             }
             AppWidgetManager.getInstance(context).updateAppWidget(ids, views)
             Widgets.tickAt(context, SmallWidget::class.java, ACTION_TICK, 403, target)
+        }
+    }
+}
+
+/** 4x2 widget: big countdown for the next world boss, its name, and when Helltide and Legion come next. */
+class LargeWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = refresh(context)
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_TICK) refresh(context)
+    }
+
+    companion object {
+        private const val ACTION_TICK = "com.jaewook.d4timer.WIDGET_LARGE_TICK"
+
+        fun refresh(context: Context) {
+            val ids = Widgets.ids(context, LargeWidget::class.java)
+            if (ids.isEmpty()) return
+            val prefs = Prefs(context)
+            val e = prefs.effective(Schedule.byKey("boss"))
+            val now = System.currentTimeMillis()
+            val (live, start, target) = Widgets.next(e, now, prefs)
+            val tide = prefs.effective(Schedule.byKey("tide")); val legion = prefs.effective(Schedule.byKey("legion"))
+            val views = RemoteViews(context.packageName, R.layout.widget_large).apply {
+                setTextViewText(R.id.wl_label, (if (live) Lang.t("월드보스 진행 중 ", "World Boss live ") else Lang.t("다음 월드보스 ", "Next World Boss ")) + Widgets.hm(start))
+                Widgets.countdown(this, R.id.wl_count, target, now)
+                setTextViewText(R.id.wl_name, Names.bosses(prefs.bossesAt(start)) ?: "")
+                setTextViewText(R.id.wl_next, tide.name + " " + Widgets.hm(Schedule.nextStart(tide, now)) + " · " + legion.name + " " + Widgets.hm(Schedule.nextStart(legion, now)))
+                setOnClickPendingIntent(R.id.wl_root, Widgets.openApp(context))
+            }
+            AppWidgetManager.getInstance(context).updateAppWidget(ids, views)
+            Widgets.tickAt(context, LargeWidget::class.java, ACTION_TICK, 404, minOf(target, Schedule.nextStart(tide, now)))
         }
     }
 }

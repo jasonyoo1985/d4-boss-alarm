@@ -11,8 +11,8 @@ android {
         applicationId = "com.jaewook.d4timer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 67
-        versionName = "3.13"
+        versionCode = 68
+        versionName = "3.14"
     }
 
     // A fixed key so each new APK installs over the previous one
@@ -46,7 +46,7 @@ android {
 dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
     // Play flagged the old androidx.fragment 1.0.0 that app-update pulls in; this pins a current one
-    implementation("androidx.fragment:fragment:1.8.9")
+    implementation("androidx.fragment:fragment:1.9.1")
     // One-time rating prompt (Play in-app review)
     implementation("com.google.android.play:review:2.0.2")
 }

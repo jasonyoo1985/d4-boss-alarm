@@ -21,6 +21,6 @@
         android:layout_height="wrap_content"
         android:text="3:12:44"
         android:textColor="#FFFF4A36"
-        android:textSize="22sp"
+        android:textSize="32sp"
         android:textStyle="bold" />
 </LinearLayout>

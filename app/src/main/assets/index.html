@@ -268,8 +268,8 @@ svg{display:block}
 .cl-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
 /* ---------- bottom nav ---------- */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px 8px calc(6px + var(--sab));
-  display:grid;grid-template-columns:repeat(6,1fr);background:rgba(8,6,6,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 8px;color:var(--dim);font-size:12px;font-weight:600;position:relative}
+  display:grid;grid-template-columns:repeat(5,1fr);background:rgba(8,6,6,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.nav button{white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 8px;color:var(--dim);font-size:12px;font-weight:600;position:relative}
 .nav svg{width:26px;height:26px}
 .nav button[aria-current=page]{color:var(--boss)}
 .nav button[aria-current=page] svg{filter:drop-shadow(0 0 8px rgba(255,59,47,.7))}
@@ -510,7 +510,7 @@ svg{display:block}
 /* 하단 클랜 탭: 왕관 + 붉은 소용돌이 */
 .lang-en .en{display:none}
 .lang-en .info-row .k>.sub,.lang-en .info-row .k>.u,.lang-en .info-row .k>span:not(.en){display:block;margin-top:2px}
-.lang-en .nav{grid-template-columns:repeat(5,1fr)}
+.lang-en .nav{grid-template-columns:repeat(4,1fr)}
 .lang-en .nav-clan,.lang-en #p-clan,.lang-en #clan-card,.lang-en #clan-line{display:none!important}
 .nav-clan{overflow:visible}
 .nav-clan svg:not(.nc-crown){position:relative}
@@ -543,6 +543,40 @@ svg{display:block}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- 3.14 home ---------- */
+.ev-name,.card-head .chip{white-space:nowrap}
+.lang-sub .ev-name{font-size:19px}
+.lang-en .upcoming{gap:6px}
+.lang-en .upcoming span{font-size:13.5px;white-space:nowrap;gap:3px}
+.lang-en .upcoming svg{display:none}
+.lang-en .alarm-btn .t,.lang-en .alarm-btn .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{height:calc(132px + var(--sat))}
+.hero .tagline,.hero .sign{display:none}
+.hero::after{height:30px}
+#seg{display:none}
+.fold-btn{display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin-bottom:10px;border-radius:14px;text-align:left;
+  background:rgba(217,182,108,.08);border:1px solid rgba(217,182,108,.35);color:#e2c179;font-size:14px;font-weight:700}
+.fold-btn[hidden]{display:none}
+.fold-btn.warn{background:rgba(255,59,47,.1);border-color:rgba(255,59,47,.45);color:#ff9a8f}
+.fold-btn .fb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold-btn .chev{width:18px;height:18px;transition:transform .2s}
+.fold-btn.open .chev{transform:rotate(180deg)}
+#fold-body{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+#fold-body[hidden]{display:none}
+#card-boss .count{font-size:78px}
+.upnext{margin:0 0 14px;padding:12px 14px 6px;border-radius:16px;background:linear-gradient(180deg,#141010,#0c0909);border:1px solid var(--line)}
+.upnext .un-h{font-size:12.5px;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.upnext .un-r{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}
+.upnext .un-r:first-of-type{border-top:0}
+.upnext .un-n{flex:1;min-width:0;font-weight:600}
+.upnext .un-w{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.upnext .un-t{font-family:var(--num);font-weight:700;font-size:20px;letter-spacing:.02em}
+.up-mute{display:block;width:100%;margin:0 0 14px;padding:12px;border-radius:14px;border:1px solid var(--line);color:var(--muted);font-size:14.5px;font-weight:600;text-align:center}
+.up-mute.on{color:#ff9a8f;border-color:rgba(255,59,47,.45)}
+body.big{zoom:1.14}
+body.hc{--fg:#ffffff;--muted:#e6ded8;--dim:#cfc5be;--line:rgba(255,255,255,.34)}
+body.hc .caption,body.hc .page-sub,body.hc .info-row .v{color:#e6ded8!important;opacity:1!important}
 </style>
 </head>
 <body>
@@ -589,7 +623,7 @@ svg{display:block}
   </header>
 
   <nav class="seg" role="tablist" id="seg"></nav>
-  <div class="page"><button class="hud-banner" id="hud-banner" hidden><span class="t">🖥 PC 게임 화면 위에 보스 타이머 띄우기 <span style="opacity:.8;font-weight:600">· PC 프로그램</span></span><span class="x" id="hud-x" aria-label="줄이기">줄이기</span><span class="m">🖥 PC 프로그램 · 펼치기 ▾</span></button><div class="clan-card" id="clan-card" hidden></div><div class="quiet-banner" id="quiet-banner" hidden></div><div class="quiet-banner vol-banner" id="popup-banner" hidden></div><div class="quiet-banner vol-banner" id="vol-banner" hidden></div><div class="quiet-banner vol-banner" id="mute-banner" hidden></div><div class="quiet-banner vol-banner" id="diag-banner" hidden></div><button class="clan-line notice-line" id="notice-line" hidden></button><button class="clan-line" id="clan-line" hidden></button><div class="season" id="season" hidden></div><div class="cards" id="cards"></div>
+  <div class="page"><button class="hud-banner" id="hud-banner" hidden><span class="t">🖥 PC 게임 화면 위에 보스 타이머 띄우기 <span style="opacity:.8;font-weight:600">· PC 프로그램</span></span><span class="x" id="hud-x" aria-label="줄이기">줄이기</span><span class="m">🖥 PC 프로그램 · 펼치기 ▾</span></button><div class="clan-card" id="clan-card" hidden></div><button class="fold-btn" id="fold-btn" hidden></button><div id="fold-body" hidden><div class="quiet-banner" id="quiet-banner" hidden></div><div class="quiet-banner vol-banner" id="popup-banner" hidden></div><div class="quiet-banner vol-banner" id="vol-banner" hidden></div><div class="quiet-banner vol-banner" id="mute-banner" hidden></div><div class="quiet-banner vol-banner" id="diag-banner" hidden></div><button class="clan-line notice-line" id="notice-line" hidden></button><button class="clan-line" id="clan-line" hidden></button><div class="season" id="season" hidden></div></div><div class="cards" id="cards"></div>
   <a href="#" class="dev-card">
     <span class="dev-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><circle cx="7" cy="7" r=".9" fill="currentColor"/><circle cx="7" cy="17" r=".9" fill="currentColor"/></svg></span>
     <span class="dev-tx"><span class="dev-k">개발자 운영 사이트<span class="en b">Developer's site</span></span><span class="dev-v">stackupinfra.com (IT 인프라 입문 홈페이지)</span></span>
@@ -645,6 +679,10 @@ svg{display:block}
 <section id="p-info" class="page" hidden>
   <h1 class="page-title">SETTINGS</h1>
   <p class="page-sub">알림이 제때 울리도록 권한을 확인하세요<span class="en b">Check permissions so alerts ring on time</span></p>
+  <div class="info-block">
+    <div class="info-row"><span class="k">의견 보내기<span class="en b">Send feedback</span><span class="v" style="font-size:12.5px">원하는 기능, 불편한 점, 별점을 알려주세요</span></span>
+      <button data-go="feedback" id="fb-open" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">열기</button></div>
+  </div>
   <div class="info-block">
     <div class="info-row"><span class="k">알림 허용<span class="en b">Notifications</span></span><span class="v" id="st-notif"></span><button class="fix" id="fix-notif" hidden>켜기</button></div>
     <div class="tip" id="tip-popup">
@@ -703,6 +741,10 @@ svg{display:block}
   </div>
   <div class="info-block">
     <div class="info-row"><span class="k">언어 · Language</span><div class="q-chips" id="lang-sw" style="flex:none;width:210px"><button data-l="auto">자동</button><button data-l="ko">한국어</button><button data-l="en">English</button></div></div>
+    <div class="info-row"><span class="k">큰 글씨<span class="en b">Large text</span><span class="v" style="font-size:12.5px">화면 글자와 숫자를 더 크게 보여요</span></span>
+      <button class="switch quiet-sw" role="switch" id="big-sw" aria-label="큰 글씨"></button></div>
+    <div class="info-row"><span class="k">고대비 모드<span class="en b">High contrast</span><span class="v" style="font-size:12.5px">글자를 더 밝고 또렷하게 해요</span></span>
+      <button class="switch quiet-sw" role="switch" id="hc-sw" aria-label="고대비 모드"></button></div>
     <div class="info-row"><span class="k">알람 소리 서서히 키우기<span class="en b">Gradual volume rise</span><span class="v" style="font-size:12.5px">알람이 작게 시작해 몇 초 동안 커져요</span></span>
       <button class="switch quiet-sw" role="switch" id="ramp-up" aria-label="알람 소리 서서히 키우기"></button></div>
     <div class="info-row"><span class="k">알람 진단<span class="en b">Alarm check</span><span class="v" style="font-size:12.5px" id="diag-sub">알림이 안 울릴 때 확인할 항목이에요</span></span>
@@ -713,7 +755,7 @@ svg{display:block}
       <button id="news-btn" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">보기</button></div>
     <div class="info-row"><span class="k">지난 업데이트<span class="en b">Past updates</span><span class="v" style="font-size:12.5px">예전 버전에서 바뀐 점을 다시 봐요</span></span>
       <button id="hist-btn" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">보기</button></div>
-    <div class="info-row"><span class="k">알림 테스트<span class="en b">Test alarm</span><span class="v" style="font-size:12.5px">지금 설정으로 월드보스 알람을 한 번 울려봐요</span></span>
+    <div class="info-row"><span class="k">알림 테스트<span class="en b">Test alarm</span><span class="v" style="font-size:12.5px">5초 뒤 지금 설정으로 월드보스 알람을 한 번 울려봐요</span></span>
       <button id="test-alarm" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">울려보기</button></div>
   </div>
   <div class="info-block">
@@ -777,7 +819,6 @@ svg{display:block}
   <button data-go="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01" stroke-width="2.6"/></svg>일정</button>
   <button data-go="builds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5L18 3h3v3l-3.5 8.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>공략</button>
   <button data-go="clan" class="nav-clan"><span class="nc-glow"></span><svg class="nc-crown" viewBox="0 0 24 16"><path d="M2 13L1 3l6 4 5-6 5 6 6-4-1 10z" fill="#f2b98a"/><rect x="2" y="13.6" width="20" height="2.2" rx="1" fill="#f2b98a"/><circle cx="1.5" cy="2.5" r="1.6" fill="#f2b98a"/><circle cx="12" cy="1.3" r="1.6" fill="#f2b98a"/><circle cx="22.5" cy="2.5" r="1.6" fill="#f2b98a"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8l7.5 2.8v5.8c0 4.7-3.2 8.8-7.5 10-4.3-1.2-7.5-5.3-7.5-10V5.6L12 2.8z"/><path d="M8.5 11.5l2.5 2.5 4.5-4.5"/></svg>클랜</button>
-  <button data-go="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>의견</button>
   <button data-go="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.5h.01" stroke-width="2.6"/></svg>정보</button>
 </nav>
 
@@ -919,6 +960,7 @@ function loadState0() {
 }
 const EN_MODE = (() => { const s0 = loadState0(), q = /[?&]lang=(\w+)/.exec(location.search); const l = s0.lang || (q && q[1]) || (bridge ? "ko" : (/^en/i.test(navigator.language) ? "en" : "ko")); return l === "en"; })();
 document.documentElement.classList.toggle("lang-en", EN_MODE);
+document.documentElement.classList.toggle("lang-sub", EN_MODE && !!(loadState0().sub || (/[?&]sub=(\w+)/.exec(location.search) || [])[1]));
 function loadState() {
   const s = loadState0();
   if (EN_MODE) { s.clan = null; s.clans = null; s.clanEvents = []; s.clanMine = false; if (s.notice && s.notice.open === "clan") s.notice = null; }
@@ -1072,6 +1114,7 @@ for (const id of ["tip-popup", "tip-watch"]) $(id).onclick = () => $(id).classLi
 $("season").onclick = () => { seasonOpen = !seasonOpen; paintSeason(Date.now()); };
 function tickHome(t) {
   paintSeason(t);
+  try { paintUpNext(t); } catch (e) {}
   for (const e of S.events) {
     const card = $("card-" + e.key);
     const live = isLive(e, t), next = nextStart(e, t);
@@ -1281,7 +1324,8 @@ $("diag-btn").onclick = () => {
     const text = l.replace(/^[✓✗•]\s*/, "");
     const c = text.indexOf(": ");
     const t = c > 0 && i < 6 ? text.slice(0, c) : text, d = c > 0 && i < 6 ? text.slice(c + 2) : "";
-    return { i: bad ? "⚠️" : ok ? "✅" : "ℹ️", t, d, fix: bad && DIAG_FIX[i] };
+    const soft = !bad && !ok && ((i === 3 && "openBatterySettings") || (i === 5 && "openDndSettings"));
+    return { i: bad ? "⚠️" : ok ? "✅" : "ℹ️", t, d, fix: (bad && DIAG_FIX[i]) || soft, btn: soft ? TT("설정 열기", "Open settings") : undefined };
   });
   if (diagBadIdx().length) rows.push({ i: "🙈", t: TT("고치지 않을래요", "I'll leave it as is"), d: TT("홈 화면의 점검 줄을 숨겨요. 문제가 바뀌면 다시 알려드려요.", "Hides the check line on Home. It comes back if the problems change."), fix: "__hide", btn: TT("이 안내 숨기기", "Hide this notice") });
   openUp("news", TT("알람 진단", "Alarm check"), TT("꺼진 항목은 [고치기]로 바로 이동해요.", "Tap [Fix] on anything that is off."), rows);
@@ -1291,7 +1335,7 @@ $("upd-btn").onclick = () => { if (bridge && bridge.checkUpdate) bridge.checkUpd
 $("news-btn").onclick = () => openNewsNow();
 
 $("test-alarm").onclick = () => {
-  if (bridge && bridge.testAlarm) { bridge.testAlarm(); toast("월드보스 알람을 울려요. 잠금 화면에서도 확인해 보세요"); } else toast("앱에서 동작해요");
+  if (bridge && bridge.testAlarm) { bridge.testAlarm(); toast(TT("5초 뒤 월드보스 알람이 울려요. 화면을 잠가 두고 확인해 보세요", "The World Boss alarm rings in 5 seconds. Lock your screen to test")); } else toast("앱에서 동작해요");
 };
 const CL_TIMES = [[20 * 60, "20:00"], [21 * 60, "21:00"], [22 * 60, "22:00"], [23 * 60, "23:00"]];
 function paintExtras() {
@@ -1459,7 +1503,7 @@ function paintSheet() {
     refresh(); toast("기본 일정으로 되돌렸어요");
   };
 }
-function refresh() { if (bridge) S = loadState(); try { paintChecklist(); } catch (e) {} paintSettings(); paintSheet(); paintInfo(); paintQuiet(); paintSync(); paintFeedback(); paintClan(); if (page === "schedule") renderSchedule(Date.now()); }
+function refresh() { if (bridge) S = loadState(); try { paintChecklist(); } catch (e) {} paintSettings(); paintSheet(); paintInfo(); paintQuiet(); paintSync(); paintFeedback(); paintClan(); try { seasonCard(); } catch (e) {} if (page === "schedule") renderSchedule(Date.now()); }
 function closeSheet() { $("sheet-wrap").classList.remove("open"); sheetKey = null; }
 $("scrim").onclick = closeSheet;
 $("sh-leads").addEventListener("click", e2 => {
@@ -1554,7 +1598,7 @@ function paintFeedback() {
       <div class="fb-q">${esc(f.text)}</div>${f.answer ? `<div class="fb-a"><b>개발자 답변</b>${esc(f.answer)}</div>` : ""}</div>`;
   }).join("") : "";
   const unread = (S.feedback || []).some(f => f.answer && !f.seen);
-  const tab = document.querySelector('[data-go="feedback"]');
+  const tab = document.querySelector('#nav [data-go="info"]');
   let dot = tab.querySelector(".dot");
   if (unread && !dot) { dot = document.createElement("i"); dot.className = "dot"; tab.appendChild(dot); }
   if (!unread && dot) dot.remove();
@@ -1957,14 +2001,14 @@ $("st-ver").closest(".info-row").onclick = () => {
 };
 
 /* ---------- navigation ---------- */
-const PAGES = ["home", "schedule", "builds", "clan", "feedback", "info"];
+const PAGES = ["home", "schedule", "builds", "clan", "info", "feedback"];
 let page = "home";
 function go(p) {
   page = p;
   bridge && bridge.setPage && bridge.setPage(p);
   for (const x of PAGES) $("p-" + x).hidden = x !== p;
   for (const b of $("nav").children) {
-    if (b.dataset.go === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    if (b.dataset.go === p || (p === "feedback" && b.dataset.go === "info")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   if (p === "schedule") renderSchedule(Date.now());
   if (p === "info") paintInfo();
@@ -2084,6 +2128,12 @@ paintChecklist();
 /* ---------- update offer / what's new ---------- */
 // Shown once after updating to this version (bundled, works offline). Add the new version's lines each release.
 const WHATS_NEW_EN = {
+  "3.14": [{ i: "🏠", t: "New home screen", d: "Notices fold into one line, and the big timer is followed by a preview of the next 3 events. The bottom bar now has 5 tabs (Feedback moved into Info).", tag: "new" },
+    { i: "🔎", t: "Large text · High contrast", d: "Turn them on in Info for bigger, clearer text and numbers.", tag: "new", go: "info" },
+    { i: "🔔", t: "Better alarm check · 5-second test", d: "Battery optimization and Do Not Disturb now have an [Open settings] button. [Test alarm] rings after 5 seconds.", tag: "imp", go: "info" },
+    { i: "🧩", t: "Widget upgrade", d: "Bigger remaining time, plus one more widget size.", tag: "imp" },
+    { i: "🗓️", t: "Season notice", d: "A one-time card when a new season starts or its dates change.", tag: "new" },
+    { i: "🌏", t: "Japanese · Traditional Chinese", d: "Key names and alert text appear in Japanese and Traditional Chinese (the rest stays English).", tag: "new" }],
   "3.13": [{ i: "🔔", t: "Notice for other installs too", d: "Apps Play can't check (e.g. sideloaded) quietly show the new-version notice with a [Play Store] button.", tag: "new" }],
   "3.12": [{ i: "⬇️", t: "Update without leaving the app", d: "When a new version is out, a sheet asks [Update?]. Nothing downloads until you tap [Update]; keep using the app while it downloads, then tap [Restart].", tag: "new" },
     { i: "🔎", t: "Check for updates", d: "Info › [Check for updates] looks for a new version. It says \"You're on the latest version\" when there is none.", tag: "new", go: "info" },
@@ -2110,6 +2160,12 @@ const WHATS_NEW_EN = {
     "New: Alarm check and Test alarm in the Info tab, and a Share next boss link on the World Boss card."]
 };
 const WHATS_NEW = {
+  "3.14": [{ i: "🏠", t: "새 홈 화면", d: "안내 줄은 한 줄로 접어 두고, 큰 타이머 아래에 이어질 이벤트 3개를 미리 보여줘요. 하단 탭은 5개로 줄었어요(의견은 정보 탭 안).", tag: "new" },
+    { i: "🔎", t: "큰 글씨 · 고대비", d: "정보 탭에서 켜면 글자와 숫자가 더 크고 또렷해져요.", tag: "new", go: "info" },
+    { i: "🔔", t: "알람 진단 강화 · 5초 테스트", d: "배터리 최적화와 방해금지도 [설정 열기]로 바로 가요. [알림 테스트]는 5초 뒤에 울려요.", tag: "imp", go: "info" },
+    { i: "🧩", t: "위젯 개선", d: "남은 시간이 더 크게 보이고, 위젯 크기가 하나 더 늘었어요.", tag: "imp" },
+    { i: "🗓️", t: "시즌 안내", d: "새 시즌이 시작되거나 일정이 바뀌면 한 번만 알려줘요.", tag: "new" },
+    { i: "🌏", t: "일본어 · 번체 중국어", d: "주요 이름과 알림 문구를 일본어와 번체 중국어로 보여줘요(나머지는 영어).", tag: "new" }],
   "3.13": [{ i: "🔔", t: "직접 설치한 앱도 안내", d: "Play로 확인이 안 되는 앱(직접 설치 등)도 새 버전이 나오면 조용히 알려드려요. [Play 스토어]에서 받을 수 있어요.", tag: "new" }],
   "3.12": [{ i: "⬇️", t: "앱을 켠 채로 업데이트", d: "새 버전이 나오면 [업데이트하시겠어요?] 창이 떠요. [업데이트]를 누르기 전에는 아무것도 받지 않아요. 받는 동안 앱을 그대로 쓰고, 끝나면 [다시 시작]을 눌러요.", tag: "new" },
     { i: "🔎", t: "업데이트 확인", d: "정보 탭 [업데이트 확인]으로 새 버전이 있는지 바로 확인해요. 없으면 [최신 버전입니다]라고 알려줘요.", tag: "new", go: "info" },
@@ -2163,7 +2219,7 @@ const WHATS_NEW = {
 // 받침 여부로 조사 고르기 (버전 숫자는 마지막 숫자를 읽는 소리로)
 function josa(v, withBatchim, without) { return "013678".includes(String(v).slice(-1)) ? withBatchim : without; }
 let upMode = null, upStore = false;
-const TT = (ko, en) => EN_MODE ? en : ko;
+const TT = (ko, en) => EN_MODE ? subL(en) : ko;
 // notes: string, or {i:icon, t:title, d:desc, n:true(새로워요), go:page, h:version header}
 function upRow(n) {
   if (typeof n === "string") { const imp = /^\[(중요|Important)\]\s*/.test(n); n = { i: imp ? "⚠️" : "✨", t: n.replace(/^\[(중요|Important)\]\s*/, ""), imp }; }
@@ -2248,16 +2304,94 @@ if (S.whatsNew && WHATS_NEW[S.version]) {
   openUp("news", TT("업데이트가 완료됐어요", "Update complete"), TT(`<b>${esc(S.version)}</b> 버전에서 달라진 점이에요. `, `What changed in <b>${esc(S.version)}</b>. `) + SAFE(), newsOf(S.version), { en: TT("Update complete", ""), note: TT("정보 탭 › 새 소식 보기에서 다시 볼 수 있어요", "See again in Info › What's new") });
 }
 if (S.whatsNew && bridge && bridge.markNewsSeen) bridge.markNewsSeen();
+try { seasonCard(); } catch (e) {}
 function openNewsNow() {
   const n = newsOf(S.version);
   if (!n) return openHistory();
   openUp("news", TT(`${S.version} 새 소식`, `What's new in ${S.version}`), SAFE(), n.map(x => typeof x === "string" ? x : Object.assign({}, x, { go: null })), { en: TT("What's new", "") });
 }
 
+
+/* ---------- 3.14: folded notices, up-next, display modes, season card ---------- */
+(function () {
+  const body = $("fold-body"), btn = $("fold-btn");
+  const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  let open = false;
+  function sync() {
+    const vis = [...body.children].filter(c => !c.hidden);
+    const warn = ["popup-banner", "vol-banner", "diag-banner", "quiet-banner"].some(id => !$(id).hidden);
+    const bh = !vis.length, dh = !vis.length || !open; if (btn.hidden !== bh) btn.hidden = bh; if (body.hidden !== dh) body.hidden = dh;
+    const txt = warn ? TT(`⚠️ 확인할 안내 ${vis.length}건`, `⚠️ ${vis.length} notice(s) to check`) : TT(`🔔 안내 ${vis.length}건`, `🔔 ${vis.length} notice(s)`);
+    const h = `<span class="fb-t">${txt} · ${open ? TT("눌러서 접기", "tap to fold") : TT("탭하면 펼침", "tap to open")}</span>${CHEV}`;
+    if (btn.innerHTML !== h) btn.innerHTML = h;
+    btn.classList.toggle("warn", warn); btn.classList.toggle("open", open);
+  }
+  btn.onclick = () => { open = !open; sync(); requestAnimationFrame(() => [...body.children].forEach(fitLine)); };
+  new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ["hidden"], subtree: true, childList: true });
+  sync();
+  window.foldSync = sync;
+})();
+function mountUpNext() {
+  const card = $("card-boss"); if (!card || $("upnext")) return;
+  const box = document.createElement("div");
+  box.innerHTML = `<section class="upnext" id="upnext"></section><button class="up-mute" id="up-mute"></button>`;
+  card.after(...box.children);
+  $("up-mute").onclick = () => $("mute-today").onclick();
+}
+function paintUpNext(t) {
+  const el = $("upnext"); if (!el) return;
+  const rows = [];
+  for (const e of S.events) {
+    const n1 = nextStart(e, t);
+    const starts = e.key === "boss" ? [n1 + e.period] : e.key === "tide" ? [n1, n1 + e.period] : [n1];
+    for (const st of starts) rows.push({ e, st });
+  }
+  rows.sort((a, b) => a.st - b.st);
+  const out = [], per = {};
+  for (const r of rows) { if ((per[r.e.key] = (per[r.e.key] || 0) + 1) > 2) continue; out.push(r); if (out.length === 3) break; }
+  const html = `<div class="un-h">${TT("이어서", "UP NEXT")}</div>` + out.map(r => {
+    const [h, m, s] = splitHMS(r.st - t), w = r.e.key === "boss" && bossAt(r.st);
+    return `<div class="un-r"><span class="un-n">${esc(r.e.name)}<span class="un-w">${hm(r.st)}${w ? " · " + esc(ko(w.name)) : ""}</span></span><span class="un-t">${h}:${m}:${s}</span></div>`;
+  }).join("");
+  if (el.innerHTML !== html) el.innerHTML = html;
+  const mb = $("up-mute"), txt = S.muted ? TT("🔕 오늘 알람 꺼둠 · 눌러서 켜기", "🔕 Muted today · tap to unmute") : TT("🔕 오늘 하루 알람 끄기", "🔕 Mute alerts today");
+  if (mb.textContent !== txt) { mb.textContent = txt; mb.classList.toggle("on", !!S.muted); }
+}
+// 큰 글씨 / 고대비: 이 폰에만 저장
+function applyDisplay() {
+  let big = false, hc = false;
+  try { big = localStorage.getItem("bigText") === "1"; hc = localStorage.getItem("hiContrast") === "1"; } catch (e) {}
+  document.body.classList.toggle("big", big); document.body.classList.toggle("hc", hc);
+  $("big-sw").setAttribute("aria-checked", big); $("hc-sw").setAttribute("aria-checked", hc);
+}
+for (const [id, k] of [["big-sw", "bigText"], ["hc-sw", "hiContrast"]]) $(id).onclick = () => {
+  try { localStorage.setItem(k, localStorage.getItem(k) === "1" ? "0" : "1"); } catch (e) {}
+  applyDisplay();
+};
+applyDisplay();
+// 시즌이 바뀌었거나 새 시즌 일정이 들어오면 한 번만 알려줘요 (처음 설치한 폰은 조용히 기록만)
+function seasonCard() {
+  const se = S.season || SEASON_DEFAULT; if (!se || !se.no) return;
+  const key = se.no + "|" + (se.start || "") + "|" + (se.end || "");
+  let seen = null; try { seen = localStorage.getItem("seasonSeen"); } catch (e) { return; }
+  if (seen === key) return;
+  if (seen === null) { try { localStorage.setItem("seasonSeen", key); } catch (e) {} return; }
+  if (upMode || $("sheet-wrap").classList.contains("open")) return;
+  try { localStorage.setItem("seasonSeen", key); } catch (e) {}
+  const f = ms => { const d = new Date(ms); return EN_MODE ? d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const st = Date.parse(se.start), en = se.end ? Date.parse(se.end) : NaN;
+  const started = !isNaN(st) && st <= Date.now();
+  const rows = [{ i: "🗓️", t: TT("시즌 시작", "Season starts"), d: isNaN(st) ? "" : f(st) + (se.estimate ? TT(" (예상)", " (estimate)") : "") }];
+  if (!isNaN(en)) rows.push({ i: "🏁", t: TT("시즌 종료", "Season ends"), d: f(en) + (se.estimate ? TT(" (예상)", " (estimate)") : "") });
+  rows.push({ i: "⏰", t: TT("알람은 그대로예요", "Your alarms are unchanged"), d: TT("시즌이 바뀌어도 알람 설정은 그대로 이어져요. 월드보스 시간은 자동으로 맞춰져요.", "Alarm settings carry over. World Boss times adjust automatically.") });
+  openUp("news", started ? TT(`시즌 ${se.no} 시작!`, `Season ${se.no} has started!`) : TT(`시즌 ${se.no} 안내`, `Season ${se.no} info`), TT(`<b>${esc(se.nameKo || se.name || "")}</b>`, `<b>${esc(se.name || "")}</b>`), rows, { en: "" });
+}
+
 /* ---------- English (auto by phone language, or chosen in the Info tab) ----------
    The page is written in Korean; in English mode every text node and label is translated here, short and button-sized.
    Anything not found stays as it is, so a missing entry is a Korean line, never a broken screen. */
 const EN_EXACT = {
+  "의견 보내기": "Send feedback", "원하는 기능, 불편한 점, 별점을 알려주세요": "Tell us ideas, problems or a rating", "열기": "Open", "큰 글씨": "Large text", "화면 글자와 숫자를 더 크게 보여요": "Shows text and numbers larger", "고대비 모드": "High contrast", "글자를 더 밝고 또렷하게 해요": "Makes text brighter and clearer", "5초 뒤 지금 설정으로 월드보스 알람을 한 번 울려봐요": "Rings the World Boss alarm once in 5 seconds with your current settings",
   "알람 진단": "Alarm check", "지난 업데이트": "Past updates", "오늘 하루 알람 끄기": "Mute today", "내일 새벽 6시까지 모든 알람이 울리지 않아요": "No alerts until 6 AM tomorrow", "체크리스트 알림": "Checklist reminder", "매일 정한 시간에 체크리스트를 확인하라고 알려줘요": "A daily nudge to check your checklist", "시간": "Time", "요일": "Days", "예전 버전에서 바뀐 점을 다시 봐요": "See what changed in earlier versions", "알림이 안 울릴 때 확인할 항목이에요": "What to check if alerts don't ring", "확인하기": "Check", "✓ 정상 · ✗ 확인 필요": "✓ OK · ✗ needs attention", "📤 다음 보스 공유": "📤 Share next boss",
   "시작": "starts", "종료": "ends", "자동": "Auto", "언어 · Language": "Language",
   "디아4 월드보스 출현 일정 및 알림 앱": "Diablo IV world boss timer & alerts",
@@ -2349,7 +2483,7 @@ const EN_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], EN_MONTHS = [
 const KO_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const enDate = (m, d, w) => `${w ? EN_DAYS[KO_DAYS.indexOf(w)] + ", " : ""}${EN_MONTHS[m - 1]} ${d}`;
 // Leads like "시작 5분 전", "10분 전 · 1분 전", "시작할 때"
-const enLeads = s => s.replace(/시작 (\d+)분 전/g, "$1 min before").replace(/(\d+)분 전/g, "$1 min before").replace(/시작할 때/g, "at start");
+const enLeads = s => s.replace(/시작 (\d+)분 전/g, "$1 min before").replace(/(\d+)분 전/g, "$1 min before").replace(/시작할 때/g, "at start").replace(/ min before( · )(?=\d+ min before)/g, "$1");
 const enRel = (h, m) => h ? `${h}h${m ? " " + m + "m" : ""}` : `${m}m`;
 // Specific patterns first; each returns the English line
 const EN_RULES = [
@@ -2400,7 +2534,19 @@ const EN_TOKENS = [
   ["눌러서 켜기", "tap to turn on"], ["월드보스", "World Boss"], ["지옥물결", "Helltide"], ["군단", "Legion"],
   ["알림이 울리지 않아요", "alerts muted"], ["폰 방해금지 중", "Phone Do Not Disturb"],
 ];
-function tr(s) {
+// 일본어 · 번체 중국어: 영어 화면 위에 주요 이름과 라벨만 바꿔 보여줘요 (나머지는 영어)
+const SUBD = {
+  ja: { "Next World Boss": "次のワールドボス", "World Boss": "ワールドボス", "Helltide": "ヘルタイド", "Legion": "レギオン", "UP NEXT": "このあと", "Alerts": "アラーム", "Schedule": "予定", "Guide": "ガイド", "Info": "情報", "Settings": "設定", "Mute alerts today": "今日はOFF", "Mute today": "今日はOFF", "Alarm check": "診断", "Test alarm": "テスト", "Send feedback": "ご意見", "Large text": "大きな文字", "High contrast": "ハイコントラスト", "Language": "言語", "Close": "閉じる", "Live": "進行中", "Starts": "開始", "Ends": "終了", "Notifications": "通知" },
+  zh: { "Next World Boss": "下一個世界首領", "World Boss": "世界首領", "Helltide": "地獄浪潮", "Legion": "軍團", "UP NEXT": "接下來", "Alerts": "鬧鐘", "Schedule": "時程", "Guide": "攻略", "Info": "資訊", "Settings": "設定", "Mute alerts today": "今天關閉", "Mute today": "今天關閉", "Alarm check": "檢查", "Test alarm": "測試", "Send feedback": "意見", "Large text": "大字體", "High contrast": "高對比", "Language": "語言", "Close": "關閉", "Live": "進行中", "Starts": "開始", "Ends": "結束", "Notifications": "通知" },
+};
+function subL(r) {
+  let d; try { d = SUBD[S.sub || loadState0().sub || (/[?&]sub=(\w+)/.exec(location.search) || [])[1]]; } catch (e) { return r; }
+  if (!d || typeof r !== "string") return r;
+  for (const k of Object.keys(d).sort((a, b) => b.length - a.length)) if (r.includes(k)) r = r.split(k).join(d[k]);
+  return r;
+}
+function tr(s) { return subL(trBase(s)); }
+function trBase(s) {
   if (!EN_MODE || typeof s !== "string" || !/[가-힣]/.test(s)) return s;
   const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], t = s.trim();
   if (Object.prototype.hasOwnProperty.call(EN_EXACT, t)) return lead + EN_EXACT[t] + (EN_EXACT[t] ? tail : "");
@@ -2442,7 +2588,7 @@ if (EN_MODE) {
   trNode(document.body);
 }
 
-buildHome(); buildSchedule(); buildBuilds(); paintSettings(); paintInfo(); paintQuiet(); paintSync(); paintClan();
+buildHome(); mountUpNext(); buildSchedule(); buildBuilds(); paintSettings(); paintInfo(); paintQuiet(); paintSync(); paintClan();
 function loop() {
   const t = Date.now();
   if (page === "home") tickHome(t);

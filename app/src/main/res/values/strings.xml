@@ -7,4 +7,6 @@
     <string name="widget_small_desc">Next World Boss countdown (small)</string>
     <string name="widget_label">World Boss Alarm</string>
     <string name="widget_small_label">World Boss (small)</string>
+    <string name="widget_large_desc">Big World Boss countdown with what comes next</string>
+    <string name="widget_large_label">World Boss (large)</string>
 </resources>
