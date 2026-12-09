@@ -72,7 +72,10 @@ class AlarmReceiver : BroadcastReceiver() {
         // A task in the recents list means the user hasn't closed the app
         val closed = prefs.onlyOpen() &&
             context.getSystemService(android.app.ActivityManager::class.java).appTasks.isEmpty()
-        if (!closed && !prefs.isQuiet(System.currentTimeMillis(), e) && !dndSilenced(context) && !prefs.mutedNow()) notify(context, e, start, this)
+        if (!closed && !prefs.isQuiet(System.currentTimeMillis(), e) && !dndSilenced(context) && !prefs.mutedNow()) {
+            prefs.setLastRing(e.key, System.currentTimeMillis())
+            notify(context, e, start, this)
+        }
         Alarms.schedule(context, e)
         Widgets.refreshAll(context)
     }

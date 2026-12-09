@@ -160,6 +160,9 @@ class Prefs(context: Context) {
     fun reviewAsked() = sp.getBoolean("review_asked", false)
     fun setReviewAsked() = sp.edit().putBoolean("review_asked", true).apply()
     fun lang() = sp.getString("lang", "auto") ?: "auto"
+    fun lastRing(): Long = sp.getLong("last_ring", 0L)
+    fun lastRingKey(): String = sp.getString("last_ring_key", "") ?: ""
+    fun setLastRing(key: String, at: Long) = sp.edit().putLong("last_ring", at).putString("last_ring_key", key).apply()
     fun setLang(v: String) = sp.edit().putString("lang", v).apply()
     fun rampUp() = sp.getBoolean("ramp_up", true)
     fun setRampUp(on: Boolean) = sp.edit().putBoolean("ramp_up", on).apply()
