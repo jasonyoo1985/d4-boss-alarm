@@ -384,7 +384,7 @@ class MainActivity : Activity() {
             .put("seasonRemind", prefs.seasonRemind())
             .put("muted", prefs.mutedNow()).put("clRemind", prefs.clRemind()).put("clRemindMin", prefs.clRemindMin())
             .put("mutedBosses", JSONArray(prefs.mutedBosses().toList()))
-            .put("followDnd", prefs.followDnd()).put("rampUp", prefs.rampUp()).put("lang", Lang.code(this)).put("langPref", prefs.lang()).put("dndNow", AlarmReceiver.phoneDnd(this))
+            .put("followDnd", prefs.followDnd()).put("rampUp", prefs.rampUp()).put("lang", Lang.code(this)).put("sub", Lang.sub).put("langPref", prefs.lang()).put("dndNow", AlarmReceiver.phoneDnd(this))
             .put("phoneVol", phoneAlarmVolume())
             .put("season", prefs.remoteSeason() ?: JSONObject.NULL)
             .put("clan", Clans.featured(this) ?: JSONObject.NULL)
@@ -471,14 +471,6 @@ class MainActivity : Activity() {
             }.isSuccess
             if (!ok) js("window.updFail && updFail()")
         }
-
-        /** [다시 시작]: installs the downloaded update and restarts the app. */
-        @JavascriptInterface
-        fun completeUpdate() = runOnUiThread { runCatching { updateManager?.completeUpdate() } }
-
-        /** [업데이트 확인]: the result comes back through updResult('latest'|'error'|'busy') or the update sheet. */
-        @JavascriptInterface
-        fun checkUpdate() = runOnUiThread { checkForUpdate(manual = true) }
 
         @JavascriptInterface
         fun openStore() = runOnUiThread {
@@ -682,11 +674,28 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setRampUp(on: Boolean) = Prefs(this@MainActivity).setRampUp(on)
 
-        /** Rings the world boss alarm now with the saved settings ("1분 전" style), so the user can check sound, volume and lock screen. */
+        /** Rings the world boss alarm in 5 seconds through the real alarm path, so sound, volume and lock screen can be checked. */
         @JavascriptInterface
         fun testAlarm() {
             val app = applicationContext
-            Thread { runCatching { AlarmReceiver.notify(app, event("boss"), System.currentTimeMillis() + 60_000L) } }.start()
+            val at = System.currentTimeMillis() + 5_000L
+            val i = Intent(app, AlarmReceiver::class.java)
+                .putExtra(Alarms.EXTRA_KEY, "boss").putExtra(Alarms.EXTRA_START, at + 60_000L).putExtra(AlarmReceiver.EXTRA_TEST, true)
+            val pi = android.app.PendingIntent.getBroadcast(app, 99, i, android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+            val am = app.getSystemService(android.app.AlarmManager::class.java)
+            runCatching { if (Alarms.canExact(app)) am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi) else am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi) }
+        }
+
+        @JavascriptInterface
+        fun openBatterySettings() = runOnUiThread {
+            runCatching { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }.onFailure {
+                runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            }
+        }
+
+        @JavascriptInterface
+        fun openDndSettings() = runOnUiThread {
+            runCatching { startActivity(Intent(Settings.ACTION_SOUND_SETTINGS)) }
         }
 
         /** Percent used while this event rings, or -1 to keep the phone's alarm volume. */

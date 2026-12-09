@@ -11,7 +11,12 @@ data class GameEvent(
     val color: Int,
     val defaultOn: Boolean,
 ) {
-    val name: String get() = if (Lang.en) when (key) { "boss" -> "World Boss"; "tide" -> "Helltide"; else -> "Legion" } else koName
+    val name: String get() = when {
+        !Lang.en -> koName
+        Lang.sub == "ja" -> when (key) { "boss" -> "ワールドボス"; "tide" -> "ヘルタイド"; else -> "レギオン" }
+        Lang.sub == "zh" -> when (key) { "boss" -> "世界首領"; "tide" -> "地獄浪潮"; else -> "軍團" }
+        else -> when (key) { "boss" -> "World Boss"; "tide" -> "Helltide"; else -> "Legion" }
+    }
 }
 
 object Schedule {
