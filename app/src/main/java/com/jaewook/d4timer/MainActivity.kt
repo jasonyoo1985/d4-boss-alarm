@@ -659,6 +659,9 @@ class MainActivity : Activity() {
             val dnd = nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
             lines.put((if (dnd) "•" else "✓") + Lang.t(" 폰 방해금지: ", " Phone Do Not Disturb: ") + Lang.t(if (dnd) "켜짐" else "꺼짐", if (dnd) "on" else "off"))
             val now = System.currentTimeMillis()
+            val lr = Prefs(c).lastRing()
+            val lrText = if (lr == 0L) Lang.t("아직 없음", "none yet") else java.text.SimpleDateFormat(if (Lang.en) "M/d h:mm a" else "M월 d일 HH:mm", Lang.locale()).format(java.util.Date(lr)) + " · " + event(Prefs(c).lastRingKey().ifEmpty { "boss" }).name
+            lines.put("• " + Lang.t("마지막으로 울린 알람: ", "Last alarm rang: ") + lrText)
             val df = java.text.SimpleDateFormat(Lang.hmPattern(), Lang.locale())
             for (e in Schedule.events) {
                 val on = Prefs(c).isOn(e)

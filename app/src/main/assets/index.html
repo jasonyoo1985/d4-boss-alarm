@@ -544,6 +544,19 @@ svg{display:block}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
+/* ---------- 3.15 ---------- */
+.lang-btn{flex:none;padding:9px 14px;border-radius:10px;border:1px solid #6b5bd6;background:#262046;font-size:15px;font-weight:600;white-space:nowrap}
+.lang-menu{position:absolute;right:12px;top:calc(100% - 4px);z-index:30;min-width:170px;background:#120d0c;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px #000c;overflow:hidden}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:block;width:100%;text-align:left;padding:12px 16px;font-size:15px;border-top:1px solid rgba(255,255,255,.08)}
+.lang-menu button:first-child{border-top:0}
+.lang-menu button[aria-checked=true]{color:#b9aaff;font-weight:700}
+.sub-only{display:none!important}.lang-sub .sub-only{display:flex!important}
+#upnext{display:none}
+.livew{color:var(--c2,#ffb36b)}
+.mute-chip{display:flex;align-items:center;gap:8px;width:100%;padding:11px 14px;margin:0 0 10px;border-radius:14px;font-size:14px;font-weight:700;text-align:left;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.mute-chip.on{color:#ff9a8f;border-color:rgba(255,59,47,.45);background:rgba(255,59,47,.08)}
+.snd-play{display:block;margin:-6px 0 12px;padding:8px 14px;border-radius:10px;border:1px solid rgba(217,182,108,.5);color:#e2c179;font-weight:700;font-size:14px}
 /* ---------- 3.14 home ---------- */
 .ev-name,.card-head .chip{white-space:nowrap}
 .lang-sub .ev-name{font-size:19px}
@@ -564,7 +577,7 @@ svg{display:block}
 .fold-btn.open .chev{transform:rotate(180deg)}
 #fold-body{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 #fold-body[hidden]{display:none}
-#card-boss .count{font-size:78px}
+#card-boss .count{font-size:min(78px,20vw)}
 .upnext{margin:0 0 14px;padding:12px 14px 6px;border-radius:16px;background:linear-gradient(180deg,#141010,#0c0909);border:1px solid var(--line)}
 .upnext .un-h{font-size:12.5px;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
 .upnext .un-r{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}
@@ -740,7 +753,10 @@ body.hc .caption,body.hc .page-sub,body.hc .info-row .v{color:#e6ded8!important;
       <button class="switch quiet-sw" role="switch" id="follow-dnd" aria-label="폰 방해금지 모드 따르기"></button></div>
   </div>
   <div class="info-block">
-    <div class="info-row"><span class="k">언어 · Language</span><div class="q-chips" id="lang-sw" style="flex:none;width:210px"><button data-l="auto">자동</button><button data-l="ko">한국어</button><button data-l="en">English</button></div></div>
+    <div class="info-row" style="position:relative"><span class="k">언어 · Language</span><button id="lang-btn" class="lang-btn"></button>
+      <div id="lang-menu" class="lang-menu" hidden></div></div>
+    <div class="info-row sub-only"><span class="k">번역 의견<span class="en b">Translation feedback</span><span class="v" style="font-size:12.5px">어색한 번역을 알려주세요</span></span>
+      <button data-go="feedback" style="padding:8px 14px;border-radius:10px;color:#e2c179;background:none;border:1px solid rgba(217,182,108,.5);font:inherit;font-weight:700">열기</button></div>
     <div class="info-row"><span class="k">큰 글씨<span class="en b">Large text</span><span class="v" style="font-size:12.5px">화면 글자와 숫자를 더 크게 보여요</span></span>
       <button class="switch quiet-sw" role="switch" id="big-sw" aria-label="큰 글씨"></button></div>
     <div class="info-row"><span class="k">고대비 모드<span class="en b">High contrast</span><span class="v" style="font-size:12.5px">글자를 더 밝고 또렷하게 해요</span></span>
@@ -872,6 +888,7 @@ body.hc .caption,body.hc .page-sub,body.hc .info-row .v{color:#e6ded8!important;
       <span class="txt"><span class="t">벨소리 선택</span><br><span class="s" id="sh-sound-name"></span></span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--muted)"><path d="M9 6l6 6-6 6"/></svg>
     </button>
+    <button class="snd-play" id="sh-sound-play">▶ 미리듣기</button>
     <p class="lbl">알람 음량 <span class="en">Volume</span></p>
     <div class="leads" id="sh-vol-mode" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
       <button data-v="0">폰 음량 그대로</button>
@@ -961,6 +978,140 @@ function loadState0() {
 const EN_MODE = (() => { const s0 = loadState0(), q = /[?&]lang=(\w+)/.exec(location.search); const l = s0.lang || (q && q[1]) || (bridge ? "ko" : (/^en/i.test(navigator.language) ? "en" : "ko")); return l === "en"; })();
 document.documentElement.classList.toggle("lang-en", EN_MODE);
 document.documentElement.classList.toggle("lang-sub", EN_MODE && !!(loadState0().sub || (/[?&]sub=(\w+)/.exec(location.search) || [])[1]));
+// 일본어(0) · 번체 중국어(1): 영어 문구 → 번역. 표에 없는 문구는 영어 그대로 보여요.
+const SUBX = {
+  "▶ Preview": ["▶ 試聴", "▶ 試聽"], "Translation feedback": ["翻訳のご意見", "翻譯意見"], "Tell us about awkward translations": ["不自然な翻訳を教えてください", "請告訴我們不自然的翻譯"],
+  "Let's make sure alarms ring": ["アラームが鳴るか確認しましょう", "確認鬧鐘能準時響"], "Tap each button below to turn it on. You can see this later in Info > Alarm check.": ["下のボタンでONにしてください。後で 情報 > アラーム診断 でも確認できます。", "請點下方按鈕開啟，之後也可在 資訊 > 鬧鐘檢查 查看。"],
+  "Last alarm rang: ": ["最後に鳴ったアラーム: ", "最近響過的鬧鐘: "],
+  "Send feedback": ["ご意見", "意見回饋"], "Tell us ideas, problems or a rating": ["ご要望・不具合・評価を送る", "告訴我們想法、問題或評分"], "Open": ["開く", "開啟"],
+  "Large text": ["大きな文字", "大字體"], "Shows text and numbers larger": ["文字と数字を大きく表示", "放大文字與數字"], "High contrast": ["ハイコントラスト", "高對比"], "Makes text brighter and clearer": ["文字を明るくくっきり表示", "文字更亮更清晰"],
+  "Rings the World Boss alarm once in 5 seconds with your current settings": ["5秒後に現在の設定でアラームを鳴らします", "5 秒後以目前設定響鈴一次"],
+  "Alarm check": ["アラーム診断", "鬧鐘檢查"], "Past updates": ["過去の更新", "過往更新"], "Mute today": ["今日はOFF", "今天先關閉"], "No alerts until 6 AM tomorrow": ["明朝6時まで鳴りません", "明早 6 點前不響鈴"],
+  "Checklist reminder": ["チェックリスト通知", "清單提醒"], "A daily nudge to check your checklist": ["毎日決めた時刻にお知らせ", "每天固定時間提醒"], "Time": ["時刻", "時間"], "Days": ["曜日", "星期"],
+  "See what changed in earlier versions": ["以前の変更点を見る", "查看以前版本的變更"], "What to check if alerts don't ring": ["鳴らない時の確認項目", "鬧鐘沒響時的檢查項目"], "Check": ["確認", "檢查"],
+  "✓ OK · ✗ needs attention": ["✓ 正常 · ✗ 要確認", "✓ 正常 · ✗ 需檢查"], "📤 Share next boss": ["📤 次のボスを共有", "📤 分享下一隻首領"],
+  "starts": ["開始", "開始"], "ends": ["終了", "結束"], "Auto": ["自動", "自動"], "Language": ["言語", "語言"],
+  "Diablo IV world boss timer & alerts": ["ディアブロ4 ボスタイマー", "暗黑4 首領計時器"],
+  "World Boss": ["ワールドボス", "世界首領"], "Helltide": ["ヘルタイド", "地獄浪潮"], "Legion": ["レギオン", "軍團"],
+  "🖥 Boss timer over your PC game": ["🖥 PCゲーム画面にタイマー", "🖥 PC 遊戲畫面計時器"], "· PC app": ["· PCアプリ", "· PC 程式"], "Hide": ["隠す", "收合"], "🖥 PC app · expand ▾": ["🖥 PCアプリ · 開く ▾", "🖥 PC 程式 · 展開 ▾"],
+  "Quiet": ["おやすみ", "靜音"], "· alerts muted": ["· 鳴りません", "· 不響鈴"], "Phone alarm volume is low": ["端末のアラーム音量が低い", "手機鬧鐘音量偏低"], "· tap to adjust": ["· タップで調整", "· 點擊調整"],
+  " is off · tap to turn on": ["がOFF · タップでON", "已關閉 · 點擊開啟"], "Alarm pop-up": ["アラームポップアップ", "鬧鐘彈出視窗"], "Lock-screen alarm": ["ロック画面アラーム", "鎖定畫面鬧鐘"], "Exact alarms": ["正確なアラーム", "精準鬧鐘"],
+  "Wait": ["待機", "待命"], "Skip": ["スキップ", "略過"], "Time off? Adjust it": ["時間がずれてる？調整", "時間不準？調整"], "Live": ["進行中", "進行中"], "Time left ·": ["残り ·", "剩餘 ·"], "Soon": ["まもなく", "即將"], "Alerts off": ["アラームOFF", "鬧鐘關閉"],
+  "Tap to turn on · settings kept": ["タップでON · 設定は保持", "點擊開啟 · 設定保留"],
+  "Developer's site": ["開発者サイト", "開發者網站"], "stackupinfra.com (IT infrastructure basics)": ["stackupinfra.com (ITインフラ入門)", "stackupinfra.com (IT 基礎架構入門)"],
+  "Events in the next 24 hours": ["今後24時間のイベント", "未來 24 小時的事件"], "All": ["すべて", "全部"], "Season build tiers & boss loot": ["シーズンのビルドTierとボスドロップ", "賽季配裝階級與首領掉落"],
+  "Build tier list": ["ビルドTierリスト", "配裝階級表"], "Endgame · Leveling · Push": ["エンドゲーム・レベリング・プッシュ", "終局・升級・衝層"], "Popular builds by class": ["クラス別人気ビルド", "各職業熱門配裝"],
+  "Barbarian": ["バーバリアン", "野蠻人"], "Rogue": ["ローグ", "遊俠"], "Sorcerer": ["ソーサラー", "巫師"], "Necromancer": ["ネクロマンサー", "死靈法師"], "Druid": ["ドルイド", "德魯伊"], "Spiritborn": ["スピリットボーン", "靈魂使者"], "Paladin": ["パラディン", "聖騎士"], "Warlock": ["ウォーロック", "術士"],
+  "Boss loot tables": ["ボスのドロップ表", "首領掉落表"], "Drops by boss · Mythic uniques": ["ボス別ドロップ・神話ユニーク", "各首領掉落・神話傳奇"],
+  "Check permissions so alerts ring on time": ["権限を確認してアラームを確実に", "確認權限，鬧鐘才會準時響"],
+  "Notifications": ["通知", "通知"], "On": ["ON", "開"], "Off": ["OFF", "關"], "Turn on": ["ONにする", "開啟"],
+  "Galaxy: show alerts expanded": ["Galaxy: 通知を展開表示", "Galaxy: 展開顯示通知"], "Galaxy Watch alerts": ["Galaxy Watchの通知", "Galaxy Watch 通知"],
+  "Nothing to install. Phone alerts also show on your watch.": ["インストール不要。端末の通知がウォッチにも届きます。", "無需安裝，手機通知也會顯示在手錶。"],
+  "Test alert": ["テスト通知", "測試通知"], "Send": ["送信", "傳送"], "Online sync": ["オンライン同期", "線上同步"], "Now": ["今すぐ", "立即"],
+  "Boss names & zones come from helltides.com. Times are calculated in the app, so they work offline too.": ["ボス名と地域はhelltides.comから取得。時間はアプリで計算するのでオフラインでも動作します。", "首領名稱與地區來自 helltides.com，時間由程式自行計算，離線也能用。"],
+  "PC game overlay": ["PCゲームオーバーレイ", "PC 遊戲覆蓋視窗"], "Floats timers over your Diablo IV window": ["ディアブロ4の画面上にタイマー表示", "在暗黑4畫面上顯示計時器"], "View": ["見る", "查看"],
+  "Alerts on PC": ["PCでも通知", "PC 也能通知"], "Send yourself a link, open it on your PC, and it rings with your current settings": ["リンクを自分に送りPCで開くと同じ設定で鳴ります", "傳連結給自己，在 PC 開啟即以目前設定響鈴"], "Send link": ["リンク送信", "傳送連結"],
+  "Quiet hours": ["おやすみ時間", "靜音時段"], "No alerts during this time": ["この時間は鳴りません", "此時段不響鈴"], "from": ["から", "從"], "to": ["まで", "到"], "Apply to": ["対象", "套用"],
+  "Follow phone Do Not Disturb": ["端末のおやすみモードに従う", "遵循手機勿擾模式"], "No alerts while your phone is in Do Not Disturb": ["おやすみモード中は鳴りません", "手機勿擾時不響鈴"],
+  "Gradual volume rise": ["音量を徐々に上げる", "音量漸強"], "Alarm starts quiet and rises over a few seconds": ["小さく始まり数秒で大きく", "從小聲開始，數秒內變大"],
+  "Test alarm": ["アラームテスト", "測試鬧鐘"], "Rings the World Boss alarm now with your settings": ["今の設定でアラームを鳴らします", "以目前設定響鈴一次"], "Ring now": ["鳴らす", "響鈴"],
+  "Season-end reminder": ["シーズン終了通知", "賽季結束提醒"], "Reminder 3 days and 1 day before the season ends, at noon": ["終了3日前と前日の正午にお知らせ", "賽季結束前 3 天與 1 天的中午提醒"],
+  "Backup & restore": ["バックアップ・復元", "備份與還原"], "Carry your alarm settings to a new phone": ["機種変更でも設定を引き継ぎ", "換手機也能帶走設定"], "Send backup": ["バックアップ送信", "傳送備份"], "Restore copied backup": ["コピーした内容を復元", "還原已複製的備份"],
+  "Only while app is open": ["アプリ起動中のみ", "僅在 App 開啟時"], "Rings only while the app is in your recent apps": ["最近のアプリにある時だけ鳴ります", "僅在最近使用的 App 中時響鈴"],
+  "Version": ["バージョン", "版本"], "Preview": ["プレビュー", "預覽"], "Method": ["計算方式", "計算方式"], "Online sync + fixed-cycle math": ["オンライン同期+周期計算", "線上同步＋固定週期計算"],
+  "Tell us about ideas, problems or bugs": ["ご要望・不具合などお知らせください", "歡迎提供想法、問題或錯誤回報"], "How do you like the app?": ["アプリの感想は？", "覺得這個 App 如何？"], "(optional)": ["(任意)", "(選填)"], "Not great": ["いまいち", "普通"], "Love it": ["最高", "超讚"], "Your message": ["メッセージ", "您的留言"],
+  "Sent anonymously; only the developer sees it. Send as many as you like. Only the app version and phone model are included, to help with fixes. Replies show up below.": ["匿名で送信され開発者だけが見ます。アプリのバージョンと機種のみ添付。返信は下に表示されます。", "匿名傳送，僅開發者可見。只附上 App 版本與手機型號，回覆會顯示在下方。"],
+  "My feedback": ["送信したご意見", "我的回饋"], "Developer reply": ["開発者の返信", "開發者回覆"],
+  "Alerts": ["アラーム", "鬧鐘"], "Schedule": ["予定", "時程"], "Guide": ["ガイド", "攻略"], "Feedback": ["ご意見", "意見"], "Info": ["情報", "資訊"], "Settings": ["設定", "設定"],
+  "Timer over your PC game": ["PCゲーム画面のタイマー", "PC 遊戲畫面計時器"],
+  "A Windows PC program. It floats a timer over your game and rings just before the boss. Open the link above on your PC to download.": ["Windows用プログラム。ゲーム画面にタイマーを表示しボス直前に鳴ります。上のリンクをPCで開いて入手。", "Windows 程式，在遊戲畫面顯示計時器並在首領出現前響鈴。請在 PC 開啟上方連結下載。"],
+  "Copy link": ["リンクをコピー", "複製連結"], "Send link to PC": ["PCにリンク送信", "傳連結到 PC"], "Later": ["あとで", "稍後"], "Update": ["更新", "更新"], "Check for updates": ["更新を確認", "檢查更新"], "What's new": ["新着情報", "最新消息"],
+  "Looks for a new version on Google Play": ["Google Playで新バージョンを確認", "在 Google Play 檢查新版本"], "See what changed in this version": ["このバージョンの変更点", "查看此版本的變更"], "OK": ["OK", "確定"],
+  "Remind me": ["通知タイミング", "提醒時間"], "· up to 3": ["· 最大3つ", "· 最多 3 個"], "Sound": ["サウンド", "鈴聲"], "Choose ringtone": ["着信音を選ぶ", "選擇鈴聲"], "Volume": ["音量", "音量"], "Phone volume": ["端末の音量", "手機音量"], "Custom": ["指定", "自訂"],
+  "Release the slider to hear a preview": ["バーを離すと試聴できます", "放開滑桿即可試聽"], "Ring mode": ["鳴り方", "響鈴方式"], "Ring once": ["1回のみ", "響一次"], "Until stopped": ["止めるまで", "直到停止"],
+  "Repeats until you stop it or dismiss the alert (max 5 min).": ["止めるか通知を消すまで繰り返し(最大5分)。", "重複響鈴直到停止或清除通知(最多 5 分鐘)。"],
+  "Test with these settings": ["この設定でテスト", "以此設定測試"], "Adjust time": ["時間を補正", "調整時間"], "· either way works": ["· どちらでも可", "· 任選一種輸入"], "Check time on helltides.com ↗": ["helltides.comで時間確認 ↗", "到 helltides.com 確認時間 ↗"],
+  "h": ["時間", "小時"], "min until start": ["分後に開始", "分鐘後開始"], "Set": ["設定", "設定"], "start time": ["開始時刻", "開始時間"],
+  "Waiting for season change announcement": ["シーズン交代の発表待ち", "等待賽季更替公告"], "Estimated end date passed · waiting for Blizzard's announcement": ["予想終了日を過ぎました · Blizzardの発表待ち", "預估結束日已過 · 等待暴雪公告"],
+  "End date not announced yet": ["終了日は未発表", "結束日尚未公布"], "May end today or tomorrow": ["今日か明日終わるかも", "可能今天或明天結束"], "Season ends today": ["今日シーズン終了", "賽季今天結束"],
+  "Phone Do Not Disturb": ["端末おやすみ中", "手機勿擾中"], "Checking…": ["確認中…", "檢查中…"], "just now": ["たった今", "剛剛"], "Works in the app": ["アプリ内で動作します", "請在 App 內使用"], "Skip cancelled": ["スキップを取消", "已取消略過"],
+  "Rings at the phone's alarm volume": ["端末のアラーム音量で鳴ります", "以手機鬧鐘音量響鈴"], "Rings regardless of Do Not Disturb": ["おやすみモードでも鳴ります", "不受勿擾模式影響"],
+  "Ringing the World Boss alarm. Try it on your lock screen too": ["アラームを鳴らします。ロック画面でも確認を", "鬧鐘響鈴中，也請在鎖定畫面試試"],
+  "We'll remind you 3 days and 1 day before the season ends": ["終了3日前と前日にお知らせします", "賽季結束前 3 天與 1 天提醒"], "Season-end reminder off": ["シーズン終了通知をOFF", "已關閉賽季結束提醒"],
+  "Replace your alarm settings with the copied backup? Current settings will be overwritten.": ["コピーしたバックアップで設定を置き換えますか？現在の設定は上書きされます。", "要用已複製的備份取代設定嗎？目前設定會被覆蓋。"],
+  "No backup found. Long-press the backup text, tap Copy, then try again.": ["バックアップが見つかりません。文を長押ししてコピーしてから再度お試しください。", "找不到備份。請長按備份文字複製後再試一次。"],
+  "No alerts when the app is closed": ["アプリを閉じると鳴りません", "關閉 App 後不響鈴"], "Alerts ring even when the app is closed": ["アプリを閉じても鳴ります", "關閉 App 也會響鈴"], "Quiet hours off": ["おやすみ時間OFF", "已關閉靜音時段"],
+  "Keep at least one alert": ["通知は1つ以上必要です", "至少保留一個提醒"], "Keep at least one boss on": ["ボスは1体以上ONに", "至少開啟一隻首領"], "Bosses to alert": ["通知するボス", "要提醒的首領"], "· spawns with only muted bosses are skipped": ["· OFFのボスのみの回はスキップ", "· 只有關閉首領的場次會略過"],
+  "Applies to spawns with a known boss name": ["ボス名が判明した回のみ適用", "僅套用於已知首領名稱的場次"], "All bosses will ring": ["すべてのボスで鳴ります", "所有首領都會響鈴"], "Rings until stopped": ["止めるまで鳴ります", "響到停止為止"], "Rings once": ["1回だけ鳴ります", "只響一次"],
+  "Enter a start time": ["開始時刻を入力してください", "請輸入開始時間"], "Enter the time left": ["残り時間を入力してください", "請輸入剩餘時間"], "Reset to default schedule": ["初期の予定に戻しました", "已還原預設時程"], "Test alert sent": ["テスト通知を送りました", "已傳送測試通知"],
+  "If the time differs from the game, adjust it here. All upcoming times shift together.": ["ゲームと時間が違う時はここで調整。以降の予定がまとめてずれます。", "與遊戲時間不同時可在此調整，之後的時間會一起變動。"],
+  "Opens the ringtone list in the app": ["アプリで着信音リストが開きます", "App 內會開啟鈴聲清單"], "Link copied": ["リンクをコピーしました", "已複製連結"], "Thanks! We'll use this in the next update.": ["ありがとうございます！次の更新の参考にします。", "謝謝！會在下次更新時參考。"],
+  "A new version is available": ["新バージョンがあります", "有新版本"], "Changes in this update": ["今回の変更点", "此次更新內容"], "Default sound": ["標準サウンド", "預設鈴聲"], "Turn off": ["解除", "關閉"], "Skip this one": ["今回だけ", "僅此次"], "Stop": ["止める", "停止"],
+  "Undo": ["元に戻す", "復原"], "Reset to default": ["初期値に戻す", "還原預設"], "Close": ["閉じる", "關閉"],
+  "App icon": ["アプリアイコン", "App 圖示"], "Send test alert": ["テスト通知を送る", "傳送測試通知"], "Start": ["開始", "開始"], "End": ["終了", "結束"], "Alarm volume": ["アラーム音量", "鬧鐘音量"], "Preview at this volume": ["この音量で試聴", "以此音量試聽"], "Hours": ["時", "時"], "Minutes": ["分", "分"], "Start time": ["開始時刻", "開始時間"],
+  "e.g. I only want Helltide alerts in the evening": ["例) ヘルタイドは夜だけ通知したい", "例如：只想在晚上收到地獄浪潮提醒"], "Timer box over the game": ["ゲーム画面のタイマー枠", "遊戲畫面計時器方塊"],
+  "Alerts muted today": ["今日はアラームOFF", "今天已關閉鬧鐘"], "back on at 6 AM · tap to unmute": ["明朝6時にON · タップでON", "明早 6 點恢復 · 點擊開啟"], "tap to see": ["タップで表示", "點擊查看"], "Alerts are back on": ["アラームをONにしました", "已重新開啟鬧鐘"], "Pick at least one day": ["曜日を1つ以上選択", "至少選一天"],
+  "✓ All good": ["✓ すべて正常", "✓ 全部正常"], "Open settings": ["設定を開く", "開啟設定"], "I'll leave it as is": ["このままにする", "維持現狀"], "Hide this notice": ["この案内を隠す", "隱藏此提示"], "Hides the check line on Home. It comes back if the problems change.": ["ホームの確認行を隠します。状況が変わると再表示。", "隱藏首頁檢查列，問題變動時會再顯示。"],
+  "Tap [Fix] on anything that is off.": ["OFFの項目は[修正]をタップ。", "有異常的項目請點[修正]。"], "Can't check for updates": ["更新を確認できません", "無法檢查更新"], "The World Boss alarm rings in 5 seconds. Lock your screen to test": ["5秒後にアラームが鳴ります。画面をロックして確認を", "5 秒後響鈴，請鎖定畫面測試"],
+  "Important": ["重要", "重要"], "New": ["新機能", "新功能"], "Improved": ["改善", "改良"], "Fixed": ["修正", "修正"], "Try it": ["試す", "試試看"], "Fix": ["修正", "修正"], "Play Store": ["Playストア", "Play 商店"], "Update now?": ["今すぐ更新しますか？", "要立即更新嗎？"], "Restart": ["再起動", "重新啟動"],
+  "Hidden. You can still see it in Info > Alarm check": ["隠しました。情報 > アラーム診断でいつでも確認できます", "已隱藏，仍可在 資訊 > 鬧鐘檢查 查看"],
+  "Use it as before. <b>Your alarm settings stay as they are.</b>": ["今まで通り使えます。<b>アラーム設定はそのままです。</b>", "照常使用即可，<b>鬧鐘設定不會變動。</b>"], "A new version is out": ["新バージョンが出ました", "有新版本"], "You have": ["現在のバージョン:", "目前版本:"],
+  "Nothing downloads until you tap [Update]. Wi‑Fi is best.": ["[更新]を押すまでダウンロードしません。Wi‑Fi推奨。", "點[更新]前不會下載，建議使用 Wi‑Fi。"], "What changed in each version.": ["各バージョンの変更点です。", "各版本的變更內容。"],
+  "Downloading the update": ["更新をダウンロード中", "正在下載更新"], "Keep using the app. We'll tell you when it is ready.": ["そのままお使いください。準備ができたらお知らせします。", "可繼續使用，準備好會通知您。"],
+  "Update downloaded": ["更新を取得しました", "更新已下載"], "Restart to apply the new version. <b>Your alarm settings stay as they are.</b>": ["再起動すると新バージョンになります。<b>アラーム設定はそのまま。</b>", "重新啟動即可套用新版，<b>鬧鐘設定不會變動。</b>"],
+  "Update failed. Please try again later": ["更新に失敗しました。後でもう一度お試しください", "更新失敗，請稍後再試"], "You're on the latest version": ["最新バージョンです", "已是最新版本"], "The update is downloading": ["更新をダウンロード中です", "正在下載更新"],
+  "Can't check for updates. Only works for apps installed from Google Play": ["確認できません。Google Playでインストールしたアプリのみ対応", "無法檢查，僅適用於從 Google Play 安裝的 App"], "Update complete": ["更新完了", "更新完成"], "See again in Info › What's new": ["情報 › 新着情報でまた見られます", "可在 資訊 › 最新消息 再次查看"],
+  "tap to fold": ["タップで閉じる", "點擊收合"], "tap to open": ["タップで開く", "點擊展開"], "UP NEXT": ["このあと", "接下來"], "🔕 Muted today · tap to unmute": ["🔕 今日はOFF · タップでON", "🔕 今天已關閉 · 點擊開啟"], "🔕 Mute alerts today": ["🔕 今日のアラームをOFF", "🔕 今天先關閉鬧鐘"],
+  "Season starts": ["シーズン開始", "賽季開始"], " (estimate)": [" (予想)", " (預估)"], "Season ends": ["シーズン終了", "賽季結束"], "Your alarms are unchanged": ["アラームはそのまま", "鬧鐘設定不變"], "Alarm settings carry over. World Boss times adjust automatically.": ["シーズンが変わっても設定は引き継がれ、時間は自動で合います。", "換賽季後設定照舊，時間會自動調整。"],
+  "Next World Boss": ["次のワールドボス", "下一個世界首領"],
+};
+const SUBR = [
+  [/^Season (\d+)$/, "シーズン $1", "賽季 $1"],
+  [/^Season (\d+) has started!$/, "シーズン$1が始まりました！", "賽季 $1 開始了！"], [/^Season (\d+) info$/, "シーズン$1のお知らせ", "賽季 $1 資訊"],
+  [/^Season ends in (~?)(\d+) days?$/, "終了まで$1$2日", "賽季剩 $1$2 天"],
+  [/^Season (~?)(\d+)% done$/, "シーズン$1$2%経過", "賽季已過 $1$2%"],
+  [/^Alerts: (.+)$/, "アラーム: $1", "鬧鐘: $1"],
+  [/^(\d+(?: · \d+)*) min before$/, "$1分前", "$1 分鐘前"], [/^(\d+) min before$/, "$1分前", "$1 分鐘前"], [/^at start$/, "開始時", "開始時"],
+  [/^Next alert (.+)$/, "次のアラーム $1", "下次鬧鐘 $1"],
+  [/^(.+) alert skipped · won't ring$/, "$1のアラームはスキップ · 鳴りません", "已略過 $1 鬧鐘 · 不會響"], [/^Skipping the (.+) alert$/, "$1のアラームをスキップ", "略過 $1 鬧鐘"],
+  [/^in (\d+) min$/, "$1分後", "$1 分鐘後"], [/^in (\d+)h(?: (\d+)m)?$/, "$1時間$2分後", "$1 小時 $2 分後"],
+  [/^(\d+) min ago$/, "$1分前", "$1 分鐘前"], [/^(\d+)h ago$/, "$1時間前", "$1 小時前"], [/^(\d+)d ago$/, "$1日前", "$1 天前"],
+  [/^As of (.+) · checked (.+)$/, "$1時点 · 最終確認 $2", "$1 起 · 最後檢查 $2"], [/^As of (.+) · calculated in the app$/, "$1時点 · アプリで計算", "$1 起 · App 自行計算"],
+  [/^Last checked · (.+)$/, "最終確認 · $1", "最後檢查 · $1"],
+  [/^Quiet hours (.+) ~ (.+)$/, "おやすみ $1 ~ $2", "靜音 $1 ~ $2"],
+  [/^(.+) alert settings$/, "$1の通知設定", "$1 提醒設定"], [/^(.+) alerts on$/, "$1の通知をON", "已開啟 $1 提醒"], [/^(.+) alerts off$/, "$1の通知をOFF", "已關閉 $1 提醒"],
+  [/^(.+) rings at (\d+)% volume$/, "$1は音量$2%で鳴ります", "$1 以 $2% 音量響鈴"], [/^(.+): muted in quiet hours$/, "$1: おやすみ時間は鳴りません", "$1: 靜音時段不響"], [/^(.+): rings in quiet hours$/, "$1: おやすみ時間も鳴ります", "$1: 靜音時段也響"],
+  [/^(.+): (\d+(?: · \d+)* min before|at start)$/, "$1: $2", "$1: $2"],
+  [/^Up to (\d+) alerts$/, "通知は最大$1つ", "最多 $1 個提醒"], [/^Test alert sent for (.+)$/, "$1のテスト通知を送信", "已傳送 $1 測試通知"], [/^Restored (\d+) settings$/, "設定$1件を復元", "已還原 $1 項設定"],
+  [/^Version (.+) is available$/, "バージョン$1があります", "有新版本 $1"], [/^Version (.+) is out$/, "バージョン$1が出ました", "新版本 $1 已推出"], [/^What's new in (.+)$/, "$1の新着情報", "$1 的最新消息"], [/^(\d+) stars?$/, "★$1", "$1 顆星"],
+  [/^(.+) alerts$/, "$1の通知", "$1 提醒"], [/^✗ (\d+) to check$/, "✗ $1件要確認", "✗ $1 項需檢查"], [/^(\d+) alarm setting\(s\) to check$/, "確認が必要: $1件", "$1 項鬧鐘設定需檢查"],
+  [/^⚠️ (\d+) notice\(s\) to check$/, "⚠️ 確認が必要な案内 $1件", "⚠️ $1 則需確認的提示"], [/^🔔 (\d+) notice\(s\)$/, "🔔 案内 $1件", "🔔 $1 則提示"],
+  [/^(\d+) alarm setting\(s\) to check$/, "確認が必要: $1件", "$1 項鬧鐘設定需檢查"],
+];
+const WD = { ja: ["日", "月", "火", "水", "木", "金", "土"], zh: ["日", "一", "二", "三", "四", "五", "六"] };
+function subDates(t, ix) {
+  const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], DY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  return t.replace(/(?:\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat), )?\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})\b/g, (m, w, mo, d) => {
+    const md = ix ? `${MO.indexOf(mo) + 1}月${d}日` : `${MO.indexOf(mo) + 1}月${d}日`;
+    return w ? (ix ? `${md}(${WD.zh[DY.indexOf(w)]})` : `${md}(${WD.ja[DY.indexOf(w)]})`) : md;
+  }).replace(/\b(\d{1,2}):(\d{2}) (AM|PM)\b/g, (m, h, mi, ap) => { h = +h % 12 + (ap === "PM" ? 12 : 0); return `${h}:${mi}`; });
+}
+const SUBLG = (() => { try { return loadState0().sub || (/[?&]sub=(\w+)/.exec(location.search) || [])[1] || ""; } catch (e) { return ""; } })();
+const SUBT = [[/\b(\d+(?: · \d+)*) min before\b/g, "$1分前", "$1 分鐘前"], [/\bat start\b/g, "開始時", "開始時"], [/\brepeats\b/g, "繰り返し", "重複響鈴"], [/\btap to change\b/g, "タップで変更", "點擊變更"], [/\btap to turn on\b/g, "タップでON", "點擊開啟"], [/\bvol\b/g, "音量", "音量"], [/\balerts muted\b/g, "鳴りません", "不響鈴"]];
+const subT = (t, ix) => SUBT.reduce((a, [re, j, z]) => a.replace(re, ix ? z : j), t);
+const SUBK = Object.keys(SUBX).filter(k => k.length > 3 && /^[A-Z]/.test(k)).sort((x, y) => y.length - x.length);
+function subL(r) {
+  const lg = SUBLG;
+  const ix = lg === "ja" ? 0 : lg === "zh" ? 1 : -1;
+  if (ix < 0 || typeof r !== "string" || !r.trim()) return r;
+  const lead = r.match(/^\s*/)[0], tail = r.match(/\s*$/)[0], t = r.trim();
+  const hit = SUBX[t]; if (hit) return lead + hit[ix] + tail;
+  const fin = x => lead + subT(subDates(x, ix), ix) + tail;
+  for (const [re, a, b] of SUBR) { if (re.test(t)) return fin(t.replace(re, ix ? b : a)); }
+  let out = t;
+  for (const k of SUBK) if (out.includes(k)) out = out.split(k).join(SUBX[k][ix]);
+  return fin(out);
+}
 function loadState() {
   const s = loadState0();
   if (EN_MODE) { s.clan = null; s.clans = null; s.clanEvents = []; s.clanMine = false; if (s.notice && s.notice.open === "clan") s.notice = null; }
@@ -973,7 +1124,7 @@ const nextStart = (e, t) => e.anchor + (Math.floor((t - e.anchor) / e.period) + 
 const lastStart = (e, t) => nextStart(e, t) - e.period;
 const isLive = (e, t) => t < lastStart(e, t) + e.duration;
 const pad = n => String(n).padStart(2, "0");
-const hm = t => { const d = new Date(t); if (EN_MODE) { const h = d.getHours(); return (h % 12 || 12) + ":" + pad(d.getMinutes()) + (h < 12 ? " AM" : " PM"); } return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const hm = t => { const d = new Date(t); if (EN_MODE && !SUBLG) { const h = d.getHours(); return (h % 12 || 12) + ":" + pad(d.getMinutes()) + (h < 12 ? " AM" : " PM"); } return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
 const EN = { boss: "World Boss", tide: "Helltide", legion: "Legion" };
 const enOf = n => ko(n) !== n ? ` <span class="en">${esc(n)}</span>` : "";
 const leadLabel = m => m === 0 ? "시작할 때" : `시작 ${m}분 전`;
@@ -1126,7 +1277,7 @@ function tickHome(t) {
     chip.textContent = live ? "진행 중" : soon ? "곧 시작" : "대기";
     chip.className = "chip" + (live ? " live" : soon ? " soon" : "");
     card.querySelector('[data-r="caption"]').innerHTML = live
-      ? `종료까지 남은 시간 · <b>${hm(lastStart(e, t) + e.duration)}</b> 종료 <span class="en">Ends</span>`
+      ? `<b class="livew">진행 중</b> <span>·</span> 종료까지 남은 시간 · <b>${hm(lastStart(e, t) + e.duration)}</b> 종료 <span class="en">Ends</span>`
       : `<b>${hm(next)}</b> 시작 <span class="en">Starts</span>`;
     const bi = card.querySelector('[data-r="bossinfo"]');
     const b = e.key === "boss" ? bossAt(live ? lastStart(e, t) : next) : null;
@@ -1286,10 +1437,17 @@ $("follow-dnd").onclick = () => {
   paintQuiet();
   toast(S.followDnd ? "폰이 방해금지일 때 알림이 울리지 않아요" : "폰 방해금지와 상관없이 울려요");
 };
-const paintLang = () => { const cur = S.langPref || "auto"; for (const b of $("lang-sw").children) b.setAttribute("aria-pressed", b.dataset.l === cur); };
-$("lang-sw").onclick = e2 => {
+const LANGS = [["auto", "자동 (Auto)"], ["ko", "한국어"], ["en", "English"], ["ja", "日本語"], ["zh", "繁體中文"]];
+const paintLang = () => {
+  const cur = S.langPref || "auto", hit = LANGS.find(l => l[0] === cur) || LANGS[0];
+  $("lang-btn").textContent = hit[1] + " ▾";
+  $("lang-menu").innerHTML = LANGS.map(l => `<button data-l="${l[0]}" aria-checked="${l[0] === cur}">${l[0] === cur ? "✓ " : ""}${l[1]}</button>`).join("");
+};
+$("lang-btn").onclick = ev0 => { ev0.stopPropagation(); $("lang-menu").hidden = !$("lang-menu").hidden; };
+document.addEventListener("click", () => { $("lang-menu").hidden = true; });
+$("lang-menu").onclick = e2 => {
   const b = e2.target.closest("button"); if (!b) return;
-  if (!bridge || !bridge.setLang) { location.search = "?lang=" + (b.dataset.l === "en" ? "en" : "ko"); return; }
+  if (!bridge || !bridge.setLang) { location.search = "?lang=" + (b.dataset.l === "ko" ? "ko" : "en") + (b.dataset.l === "ja" || b.dataset.l === "zh" ? "&sub=" + b.dataset.l : ""); return; }
   bridge.setLang(b.dataset.l); location.reload();
 };
 paintLang();
@@ -1503,7 +1661,7 @@ function paintSheet() {
     refresh(); toast("기본 일정으로 되돌렸어요");
   };
 }
-function refresh() { if (bridge) S = loadState(); try { paintChecklist(); } catch (e) {} paintSettings(); paintSheet(); paintInfo(); paintQuiet(); paintSync(); paintFeedback(); paintClan(); try { seasonCard(); } catch (e) {} if (page === "schedule") renderSchedule(Date.now()); }
+function refresh() { if (bridge) S = loadState(); try { paintChecklist(); } catch (e) {} paintSettings(); paintSheet(); paintInfo(); paintQuiet(); paintSync(); paintFeedback(); paintClan(); try { seasonCard(); permGuide(); } catch (e) {} if (page === "schedule") renderSchedule(Date.now()); }
 function closeSheet() { $("sheet-wrap").classList.remove("open"); sheetKey = null; }
 $("scrim").onclick = closeSheet;
 $("sh-leads").addEventListener("click", e2 => {
@@ -1540,6 +1698,7 @@ $("sh-bosses").addEventListener("click", e2 => {
   paintSheet();
   toast(muted.size ? "보스 이름이 확인된 일정에만 적용돼요" : "모든 보스를 알려드려요");
 });
+$("sh-sound-play").onclick = () => { const e = ev(sheetKey); if (bridge && bridge.previewVolume) bridge.previewVolume(sheetKey, e.vol >= 0 ? e.vol : (S.phoneVol > 0 ? S.phoneVol : 100)); else toast("앱에서 동작해요"); };
 $("sh-sound").onclick = () => { if (bridge) bridge.pickSound(sheetKey); else toast("앱에서 벨소리 목록이 열려요"); };
 $("sh-repeat").addEventListener("click", e2 => {
   const b = e2.target.closest("button"); if (!b) return;
@@ -2128,6 +2287,11 @@ paintChecklist();
 /* ---------- update offer / what's new ---------- */
 // Shown once after updating to this version (bundled, works offline). Add the new version's lines each release.
 const WHATS_NEW_EN = {
+  "3.15": [{ i: "🌏", t: "Japanese · Traditional Chinese", d: "Pick 日本語 or 繁體中文 under Info > Language. Screens and alerts are translated, kept short to fit one line.", tag: "new", go: "info" },
+    { i: "🏠", t: "Tidier home", d: "Removed the Up Next card and moved [Mute alerts today] under the notice line.", tag: "imp" },
+    { i: "🛠️", t: "First-run setup guide", d: "If something alarms need is off, you get a one-time reminder.", tag: "new" },
+    { i: "🔔", t: "Last alarm record", d: "Alarm check now shows when the last alarm rang.", tag: "new", go: "info" },
+    { i: "🎵", t: "Sound preview", d: "Tap [▶ Preview] in alert settings to hear the sound.", tag: "new" }],
   "3.14": [{ i: "🏠", t: "New home screen", d: "Notices fold into one line, and the big timer is followed by a preview of the next 3 events. The bottom bar now has 5 tabs (Feedback moved into Info).", tag: "new" },
     { i: "🔎", t: "Large text · High contrast", d: "Turn them on in Info for bigger, clearer text and numbers.", tag: "new", go: "info" },
     { i: "🔔", t: "Better alarm check · 5-second test", d: "Battery optimization and Do Not Disturb now have an [Open settings] button. [Test alarm] rings after 5 seconds.", tag: "imp", go: "info" },
@@ -2160,6 +2324,11 @@ const WHATS_NEW_EN = {
     "New: Alarm check and Test alarm in the Info tab, and a Share next boss link on the World Boss card."]
 };
 const WHATS_NEW = {
+  "3.15": [{ i: "🌏", t: "일본어 · 번체 중국어", d: "정보 탭 [언어]에서 日本語 · 繁體中文을 고를 수 있어요. 화면과 알림이 번역되고, 글자는 한 줄에 맞게 줄였어요.", tag: "new", go: "info" },
+    { i: "🏠", t: "홈 정리", d: "이어서 카드를 없애고 [오늘 하루 알람 끄기]를 안내 줄 아래로 옮겼어요.", tag: "imp" },
+    { i: "🛠️", t: "처음 설정 안내", d: "알람이 울리기 위해 필요한 설정이 꺼져 있으면 처음 한 번 알려줘요.", tag: "new" },
+    { i: "🔔", t: "마지막 알람 기록", d: "[알람 진단]에 마지막으로 울린 알람 시각이 나와요.", tag: "new", go: "info" },
+    { i: "🎵", t: "알림음 미리듣기", d: "알림 설정에서 [▶ 미리듣기]로 소리를 바로 들어봐요.", tag: "new" }],
   "3.14": [{ i: "🏠", t: "새 홈 화면", d: "안내 줄은 한 줄로 접어 두고, 큰 타이머 아래에 이어질 이벤트 3개를 미리 보여줘요. 하단 탭은 5개로 줄었어요(의견은 정보 탭 안).", tag: "new" },
     { i: "🔎", t: "큰 글씨 · 고대비", d: "정보 탭에서 켜면 글자와 숫자가 더 크고 또렷해져요.", tag: "new", go: "info" },
     { i: "🔔", t: "알람 진단 강화 · 5초 테스트", d: "배터리 최적화와 방해금지도 [설정 열기]로 바로 가요. [알림 테스트]는 5초 뒤에 울려요.", tag: "imp", go: "info" },
@@ -2305,6 +2474,7 @@ if (S.whatsNew && WHATS_NEW[S.version]) {
 }
 if (S.whatsNew && bridge && bridge.markNewsSeen) bridge.markNewsSeen();
 try { seasonCard(); } catch (e) {}
+try { permGuide(); } catch (e) {}
 function openNewsNow() {
   const n = newsOf(S.version);
   if (!n) return openHistory();
@@ -2332,29 +2502,14 @@ function openNewsNow() {
   window.foldSync = sync;
 })();
 function mountUpNext() {
-  const card = $("card-boss"); if (!card || $("upnext")) return;
-  const box = document.createElement("div");
-  box.innerHTML = `<section class="upnext" id="upnext"></section><button class="up-mute" id="up-mute"></button>`;
-  card.after(...box.children);
-  $("up-mute").onclick = () => $("mute-today").onclick();
+  if ($("up-mute")) return;
+  const m = document.createElement("button"); m.id = "up-mute"; m.className = "mute-chip";
+  $("fold-body").after(m);
+  m.onclick = () => $("mute-today").onclick();
 }
 function paintUpNext(t) {
-  const el = $("upnext"); if (!el) return;
-  const rows = [];
-  for (const e of S.events) {
-    const n1 = nextStart(e, t);
-    const starts = e.key === "boss" ? [n1 + e.period] : e.key === "tide" ? [n1, n1 + e.period] : [n1];
-    for (const st of starts) rows.push({ e, st });
-  }
-  rows.sort((a, b) => a.st - b.st);
-  const out = [], per = {};
-  for (const r of rows) { if ((per[r.e.key] = (per[r.e.key] || 0) + 1) > 2) continue; out.push(r); if (out.length === 3) break; }
-  const html = `<div class="un-h">${TT("이어서", "UP NEXT")}</div>` + out.map(r => {
-    const [h, m, s] = splitHMS(r.st - t), w = r.e.key === "boss" && bossAt(r.st);
-    return `<div class="un-r"><span class="un-n">${esc(r.e.name)}<span class="un-w">${hm(r.st)}${w ? " · " + esc(ko(w.name)) : ""}</span></span><span class="un-t">${h}:${m}:${s}</span></div>`;
-  }).join("");
-  if (el.innerHTML !== html) el.innerHTML = html;
-  const mb = $("up-mute"), txt = S.muted ? TT("🔕 오늘 알람 꺼둠 · 눌러서 켜기", "🔕 Muted today · tap to unmute") : TT("🔕 오늘 하루 알람 끄기", "🔕 Mute alerts today");
+  const mb = $("up-mute"); if (!mb) return;
+  const txt = S.muted ? TT("🔕 오늘 알람 꺼둠 · 눌러서 켜기", "🔕 Muted today · tap to unmute") : TT("🔕 오늘 하루 알람 끄기", "🔕 Mute alerts today");
   if (mb.textContent !== txt) { mb.textContent = txt; mb.classList.toggle("on", !!S.muted); }
 }
 // 큰 글씨 / 고대비: 이 폰에만 저장
@@ -2370,6 +2525,23 @@ for (const [id, k] of [["big-sw", "bigText"], ["hc-sw", "hiContrast"]]) $(id).on
 };
 applyDisplay();
 // 시즌이 바뀌었거나 새 시즌 일정이 들어오면 한 번만 알려줘요 (처음 설치한 폰은 조용히 기록만)
+// 처음 열었을 때(또는 업데이트 후 한 번) 알람이 울리려면 필요한 설정이 꺼져 있으면 순서대로 안내
+function permGuide() {
+  if (!(bridge && bridge.diagnostics) || upMode || $("sheet-wrap").classList.contains("open")) return;
+  let done = null; try { done = localStorage.getItem("permGuide"); } catch (e) { return; }
+  if (done) return;
+  const rows = []; const L = diagLines();
+  L.forEach((l, i) => {
+    if (i > 5) return;
+    const bad = l.startsWith("✗"), soft = i === 3 && l.startsWith("•");
+    if (!bad && !soft) return;
+    const text = l.replace(/^[✓✗•]\s*/, ""), c = text.indexOf(": ");
+    rows.push({ i: soft ? "🔋" : "⚠️", t: c > 0 ? text.slice(0, c) : text, d: c > 0 ? text.slice(c + 2) : "", fix: DIAG_FIX[i] || (i === 3 ? "openBatterySettings" : null), btn: i === 3 ? TT("설정 열기", "Open settings") : undefined });
+  });
+  try { localStorage.setItem("permGuide", "1"); } catch (e) {}
+  if (!rows.length) return;
+  openUp("news", TT("알람이 제때 울리게 확인해요", "Let's make sure alarms ring"), TT("아래 항목의 버튼을 눌러 켜 주세요. 나중에 [정보 탭 > 알람 진단]에서도 볼 수 있어요.", "Tap each button below to turn it on. You can see this later in Info > Alarm check."), rows, { en: "" });
+}
 function seasonCard() {
   const se = S.season || SEASON_DEFAULT; if (!se || !se.no) return;
   const key = se.no + "|" + (se.start || "") + "|" + (se.end || "");
@@ -2391,6 +2563,7 @@ function seasonCard() {
    The page is written in Korean; in English mode every text node and label is translated here, short and button-sized.
    Anything not found stays as it is, so a missing entry is a Korean line, never a broken screen. */
 const EN_EXACT = {
+  "▶ 미리듣기": "▶ Preview", "번역 의견": "Translation feedback", "어색한 번역을 알려주세요": "Tell us about awkward translations",
   "의견 보내기": "Send feedback", "원하는 기능, 불편한 점, 별점을 알려주세요": "Tell us ideas, problems or a rating", "열기": "Open", "큰 글씨": "Large text", "화면 글자와 숫자를 더 크게 보여요": "Shows text and numbers larger", "고대비 모드": "High contrast", "글자를 더 밝고 또렷하게 해요": "Makes text brighter and clearer", "5초 뒤 지금 설정으로 월드보스 알람을 한 번 울려봐요": "Rings the World Boss alarm once in 5 seconds with your current settings",
   "알람 진단": "Alarm check", "지난 업데이트": "Past updates", "오늘 하루 알람 끄기": "Mute today", "내일 새벽 6시까지 모든 알람이 울리지 않아요": "No alerts until 6 AM tomorrow", "체크리스트 알림": "Checklist reminder", "매일 정한 시간에 체크리스트를 확인하라고 알려줘요": "A daily nudge to check your checklist", "시간": "Time", "요일": "Days", "예전 버전에서 바뀐 점을 다시 봐요": "See what changed in earlier versions", "알림이 안 울릴 때 확인할 항목이에요": "What to check if alerts don't ring", "확인하기": "Check", "✓ 정상 · ✗ 확인 필요": "✓ OK · ✗ needs attention", "📤 다음 보스 공유": "📤 Share next boss",
   "시작": "starts", "종료": "ends", "자동": "Auto", "언어 · Language": "Language",
@@ -2534,17 +2707,6 @@ const EN_TOKENS = [
   ["눌러서 켜기", "tap to turn on"], ["월드보스", "World Boss"], ["지옥물결", "Helltide"], ["군단", "Legion"],
   ["알림이 울리지 않아요", "alerts muted"], ["폰 방해금지 중", "Phone Do Not Disturb"],
 ];
-// 일본어 · 번체 중국어: 영어 화면 위에 주요 이름과 라벨만 바꿔 보여줘요 (나머지는 영어)
-const SUBD = {
-  ja: { "Next World Boss": "次のワールドボス", "World Boss": "ワールドボス", "Helltide": "ヘルタイド", "Legion": "レギオン", "UP NEXT": "このあと", "Alerts": "アラーム", "Schedule": "予定", "Guide": "ガイド", "Info": "情報", "Settings": "設定", "Mute alerts today": "今日はOFF", "Mute today": "今日はOFF", "Alarm check": "診断", "Test alarm": "テスト", "Send feedback": "ご意見", "Large text": "大きな文字", "High contrast": "ハイコントラスト", "Language": "言語", "Close": "閉じる", "Live": "進行中", "Starts": "開始", "Ends": "終了", "Notifications": "通知" },
-  zh: { "Next World Boss": "下一個世界首領", "World Boss": "世界首領", "Helltide": "地獄浪潮", "Legion": "軍團", "UP NEXT": "接下來", "Alerts": "鬧鐘", "Schedule": "時程", "Guide": "攻略", "Info": "資訊", "Settings": "設定", "Mute alerts today": "今天關閉", "Mute today": "今天關閉", "Alarm check": "檢查", "Test alarm": "測試", "Send feedback": "意見", "Large text": "大字體", "High contrast": "高對比", "Language": "語言", "Close": "關閉", "Live": "進行中", "Starts": "開始", "Ends": "結束", "Notifications": "通知" },
-};
-function subL(r) {
-  let d; try { d = SUBD[S.sub || loadState0().sub || (/[?&]sub=(\w+)/.exec(location.search) || [])[1]]; } catch (e) { return r; }
-  if (!d || typeof r !== "string") return r;
-  for (const k of Object.keys(d).sort((a, b) => b.length - a.length)) if (r.includes(k)) r = r.split(k).join(d[k]);
-  return r;
-}
 function tr(s) { return subL(trBase(s)); }
 function trBase(s) {
   if (!EN_MODE || typeof s !== "string" || !/[가-힣]/.test(s)) return s;
