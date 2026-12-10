@@ -18,15 +18,15 @@
     "answers": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRWfD6vPXuLj3S2ZU4fyxTYAZjnBkTfwbtWdVOr_afKsT8KVxzqRDf5pEa_o_Lsf242xrYIsa_cUZMN/pub?gid=2118330553&single=true&output=csv"
   },
   "release": {
-    "code": 67,
-    "name": "3.13",
+    "code": 69,
+    "name": "3.15",
     "notes": [
-      "새 버전 알림이 더 부드러워졌어요. 업데이트는 앱을 쓰는 중에 받고, 끝나면 [다시 시작]으로 적용해요.",
-      "Play로 확인이 안 되는 앱도 새 버전을 조용히 알려드려요."
+      "일본어와 번체 중국어를 쓸 수 있어요. 정보 탭 [언어]에서 골라요.",
+      "홈 화면을 정리하고, 알람이 울리는 데 필요한 설정을 처음 한 번 안내해요."
     ],
     "notesEn": [
-      "Update prompts are smoother: download while you use the app, then apply with Restart.",
-      "Apps Google Play can't check now quietly get a new-version notice too."
+      "Japanese and Traditional Chinese are here. Pick them under Info > Language.",
+      "Tidier home screen, plus a one-time check that alarms can ring."
     ]
   },
   "clans": {
